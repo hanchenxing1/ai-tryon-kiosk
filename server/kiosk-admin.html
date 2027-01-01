@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>广告机远程监控 · AI智能试衣台</title>
+<style>
+  :root{--bg:#0f1520;--card:#182233;--line:#2a3850;--text:#e9eef7;--muted:#8ea0bd;--ok:#3ddc97;--warn:#ffb454;--bad:#ff6470;--blue:#4c8dff;--btn:#23344e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+  a{color:#8fc1ff}
+  .hidden{display:none!important}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#0b111b;border-bottom:1px solid var(--line)}
+  header h1{font-size:17px;margin:0;flex:1}
+  .pill{padding:2px 9px;border-radius:99px;font-size:12px;background:#20314a;color:var(--muted)}
+  .pill.ok{background:rgba(61,220,151,.15);color:var(--ok)}
+  .pill.bad{background:rgba(255,100,112,.15);color:var(--bad)}
+  .pill.warn{background:rgba(255,180,84,.15);color:var(--warn)}
+  button{border:1px solid var(--line);background:var(--btn);color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.danger{background:#4a1e26;border-color:#7c3340;color:#ffd7db}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input,select{background:#111a29;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13px}
+  .wrap{padding:16px 18px 40px;max-width:1500px;margin:0 auto}
+  .login{max-width:360px;margin:10vh auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .login h2{margin:0 0 4px;font-size:19px}
+  .login p{color:var(--muted);margin:0 0 16px;font-size:13px}
+  .login label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
+  .login input{width:100%}
+  .login button{width:100%;margin-top:16px;padding:10px}
+  .err{color:var(--bad);font-size:12px;min-height:18px;margin-top:8px}
+  .topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h3{margin:0 0 10px;font-size:14px;color:#cfe0fb;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+  .kv div{background:#111a29;border:1px solid #22314a;border-radius:8px;padding:7px 9px;min-width:0}
+  .kv small{display:block;color:var(--muted);font-size:11px}
+  .kv b{font-size:13px;font-weight:600;word-break:break-all}
+  .cam-box{display:flex;gap:14px;flex-wrap:wrap}
+  .cam-frame{flex:1 1 420px;min-height:240px;background:#070b12;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .cam-frame img{max-width:100%;max-height:70vh;display:block}
+  .cam-side{flex:1 1 260px}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .shot{background:#111a29;border:1px solid #22314a;border-radius:9px;overflow:hidden}
+  .shot img{width:100%;height:180px;object-fit:cover;display:block;background:#0a0f18}
+  .shot .meta{padding:6px 8px;font-size:11px;color:var(--muted);line-height:1.4}
+  .shot .meta b{display:block;color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:6px 8px;border-bottom:1px solid #22314a;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:500;white-space:nowrap}
+  td.detail{word-break:break-all;color:#b9c8df}
+  .scroll{max-height:320px;overflow:auto}
+  .muted{color:var(--muted);font-size:12px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+  <h2>广告机远程监控</h2>
+  <p>登录管理员账号后查看设备遥测、实时摄像头与顾客试穿图，并可远程重启/更新。</p>
+  <label>管理员账号</label>
+  <input id="lgUser" value="admin" autocomplete="username">
+  <label>密码</label>
+  <input id="lgPass" type="password" autocomplete="current-password" placeholder="管理员密码">
+  <button class="primary" id="lgBtn">登录</button>
+  <div class="err" id="lgErr"></div>
+</div>
+
+<div id="appView" class="hidden">
+  <header>
+    <h1>📺 广告机远程监控</h1>
+    <span class="pill" id="hdrTime">--</span>
+    <span class="pill" id="hdrOnline">设备 --</span>
+    <button id="btnRefresh">刷新</button>
+    <button id="btnLogout">退出登录</button>
+  </header>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="muted">当前设备</span>
+      <select id="devSelect" style="min-width:240px"></select>
+      <span class="pill" id="devState">--</span>
+    </div>
+
+    <div class="actions">
+      <button data-act="ping">测试在线 (ping)</button>
+      <button data-act="cam_on" class="primary">开启实时摄像头 5 分钟</button>
+      <button data-act="update">检查更新</button>
+      <button data-act="restart_app">重启 APP</button>
+      <button data-act="reboot" class="danger">重启设备</button>
+    </div>
+
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1">
+        <h3>📷 实时摄像头 <span class="pill" id="camState">未开启</span></h3>
+        <div class="cam-box">
+          <div class="cam-frame"><img id="camImg" alt="等待摄像头画面"></div>
+          <div class="cam-side">
+            <p class="muted" id="camInfo">点击「开启实时摄像头」后，设备会保持摄像头开启并每秒上传画面；平时设备也会每 15 秒上传一张最近画面。</p>
+            <div class="actions" style="margin:8px 0 0">
+              <button id="btnLive" class="primary">实时画面：关</button>
+              <button id="btnSnap">刷新一张</button>
+              <a id="camOpenLink" class="muted" target="_blank" rel="noopener">新窗口查看原图</a>
+            </div>
+            <p class="muted" id="camMeta"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📡 设备状态 <span class="pill" id="statVer">--</span></h3>
+        <div class="kv" id="statGrid"></div>
+      </div>
+
+      <div class="card">
+        <h3>🧾 最近遥测事件</h3>
+        <div class="scroll"><table id="evTable"><thead><tr><th>时间</th><th>事件</th><th>详情</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h3>🖼 顾客试穿 / 成品图 <span class="pill" id="tryonCount">0 张</span></h3>
+        <div class="gallery" id="gallery"></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h3>🛠 远程指令记录</h3>
+        <div class="scroll"><table id="cmdTable"><thead><tr><th>时间</th><th>设备</th><th>指令</th><th>状态</th><th>结果</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var API='/admin/kiosk/';
+  var SHARE=new URLSearchParams(location.search).get('sharecode')||'';
+  if(!SHARE){try{SHARE=window.prompt('请输入你的独立后台分享码（sharecode，见服务器 server/config.json 的 share_code）','')||'';}catch(e){}}
+  if(!SHARE){document.body.innerHTML='<div style="padding:40px;font-size:18px;line-height:1.8">缺少分享码 sharecode，无法访问。<br>请使用部署者提供的独立后台链接（形如 kiosk-admin.html?sharecode=你的分享码）。</div>';return;}
+  var token=localStorage.getItem('twin_admin_token')||'';
+  var overview=null, selectedDid='', liveOn=false, liveTimer=null, camUrl=null, lastFrameTs='';
+  var $=function(id){return document.getElementById(id)};
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function showLogin(msg){ $('loginView').classList.remove('hidden'); $('appView').classList.add('hidden'); if(msg)$('lgErr').textContent=msg; }
+  function showApp(){ $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); }
+
+  async function post(path, body){
+    var r=await fetch(API+path+'?sharecode='+SHARE,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Token':token},body:JSON.stringify(body||{})});
+    var j=null; try{j=await r.json()}catch(e){}
+    if(r.status===401){ localStorage.removeItem('twin_admin_token'); token=''; showLogin('登录已失效，请重新登录'); throw new Error('unauthorized'); }
+    if(!j||!j.ok) throw new Error((j&&j.error)||('HTTP '+r.status));
+    return j;
+  }
+
+  $('lgBtn').onclick=async function(){
+    $('lgErr').textContent='';
+    try{
+      var r=await fetch('/admin/login?sharecode='+SHARE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('lgUser').value.trim(),password:$('lgPass').value})});
+      var j=await r.json();
+      if(!j.ok) throw new Error(j.error||'登录失败');
+      token=j.token; localStorage.setItem('twin_admin_token',token);
+      showApp(); loadOverview();
+    }catch(e){ $('lgErr').textContent=e.message||'登录失败'; }
+  };
+  $('lgPass').addEventListener('keydown',function(e){ if(e.key==='Enter') $('lgBtn').click(); });
+  $('btnLogout').onclick=function(){ stopLive(); localStorage.removeItem('twin_admin_token'); token=''; showLogin(''); };
+
+  function fmtTime(t){ return t||'--'; }
+  function curDev(){
+    if(!overview||!overview.devices) return null;
+    for(var i=0;i<overview.devices.length;i++) if(overview.devices[i].did===selectedDid) return overview.devices[i];
+    return overview.devices[0]||null;
+  }
+
+  function renderDevSelect(){
+    var ds=overview.devices||[];
+    var sel=$('devSelect');
+    if(!selectedDid && ds.length) selectedDid=ds[0].did;
+    sel.innerHTML=ds.map(function(d){ return '<option value="'+esc(d.did)+'"'+(d.did===selectedDid?' selected':'')+'>'+esc(d.did)+(d.online?' · 在线':' · 离线')+'</option>'; }).join('') || '<option value="">暂无设备</option>';
+  }
+
+  function renderStat(d){
+    var s=(d&&d.stat)||{};
+    var items=[
+      ['在线状态', d?(d.online?'在线':'离线'):'--', d&&d.online?'var(--ok)':'var(--bad)'],
+      ['最后心跳', d?fmtTime(d.last_ts):'--'],
+      ['版本', d?(d.ver||('code '+(d.local||'?'))):'--'],
+      ['IP', d&&d.ip?d.ip:'--'],
+      ['电量', s.battery!=null?(s.battery+'%'+(s.charging?' · 充电中':' · 未充电')):'--'],
+      ['电池温度', s.batteryTempC!=null?(s.batteryTempC+'℃'):'--'],
+      ['Java 堆内存', s.heapUsedMb!=null?(s.heapUsedMb+' / '+(s.heapMaxMb||'?')+' MB'):'--'],
+      ['Native 堆', s.nativeHeapMb!=null?(s.nativeHeapMb+' MB'):'--'],
+      ['存储可用', s.storageFreeMb!=null?(s.storageFreeMb+' MB / '+(s.storageTotalMb||'?')+' MB'):'--'],
+      ['网络', s.netType?(s.netType+(s.netConnected?' · 已连接':' · 断开')):'--'],
+      ['摄像头', s.camOpen!=null?(s.camOpen?'已开启':'未开启'):'--'],
+      ['远程实时画面', s.remoteCam?'开启中':(s.remoteCam===false?'未开启':'--')],
+      ['空闲节能', s.idleDuty!=null?(s.idleDuty?'是':'否'):'--'],
+      ['开机时长', s.uptimeSec!=null?(Math.floor(s.uptimeSec/3600)+'h '+Math.floor(s.uptimeSec%3600/60)+'m'):'--']
+    ];
+    $('statGrid').innerHTML=items.map(function(x){ return '<div><small>'+x[0]+'</small><b'+(x[2]?' style="color:'+x[2]+'"':'')+'>'+esc(x[1])+'</b></div>'; }).join('');
+    $('statVer').textContent=d&&d.ver?d.ver:'--';
+    $('devState').textContent=d?(d.online?'在线':'离线')+' · '+(d.last_ts||'--'):'暂无设备';
+    $('devState').className='pill '+(d&&d.online?'ok':'bad');
+  }
+
+  function renderEvents(){
+    var rows=(overview.events||[]).filter(function(e){ return !selectedDid || !e.did || e.did===selectedDid; }).slice(0,80);
+    var tb=document.querySelector('#evTable tbody');
+    tb.innerHTML=rows.map(function(e){
+      return '<tr><td style="white-space:nowrap">'+esc((e.ts||'').slice(11))+'</td><td><span class="pill">'+esc(e.event||'')+'</span></td><td class="detail">'+esc(e.detail||'')+'</td></tr>';
+    }).join('') || '<tr><td colspan="3" class="muted">暂无事件</td></tr>';
+  }
+
+  function renderCmds(){
+    var rows=overview.commands||[];
+    document.querySelector('#cmdTable tbody').innerHTML=rows.map(function(c){
+      var cls=c.status==='done'?'ok':(c.status==='failed'?'bad':(c.status==='pending'?'warn':''));
+      var actionNames={reboot:'重启设备',restart_app:'重启 APP',update:'检查更新',cam_on:'实时摄像头',ping:'测试在线'};
+      return '<tr><td style="white-space:nowrap">'+esc((c.created_at||'').slice(11))+'</td><td>'+esc(c.did||'')+'</td><td>'+esc(actionNames[c.action]||c.action)+'</td><td><span class="pill '+cls+'">'+esc(c.status||'')+'</span></td><td class="detail">'+esc(c.result||c.error||'')+'</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="muted">暂无指令</td></tr>';
+  }
+
+  function renderGallery(){
+    var items=(overview.tryons||[]).filter(function(t){ return !selectedDid || t.did===selectedDid; });
+    $('tryonCount').textContent=items.length+' 张';
+    $('gallery').innerHTML=items.slice(0,36).map(function(t){
+      var src='/app/tryon/img?id='+encodeURIComponent(t.id)+'&sharecode='+SHARE+'&admin_token='+encodeURIComponent(token);
+      var nm=t.garmentName||(t.kind==='ny'?'新年季成品图':'试穿图');
+      return '<div class="shot"><a href="'+src+'" target="_blank" rel="noopener"><img loading="lazy" src="'+src+'" alt=""></a><div class="meta"><b>'+esc(nm)+'</b>'+esc((t.ts||'').slice(5,16))+' · '+Math.round((t.bytes||0)/1024)+'KB</div></div>';
+    }).join('') || '<div class="muted">还没有上传的试穿图片；设备完成一次试穿后会自动出现在这里。</div>';
+  }
+
+  async function loadOverview(){
+    if(!token) { showLogin(''); return; }
+    try{
+      overview=await post('overview', {limit:80});
+      showApp();
+      $('hdrTime').textContent='服务器 '+overview.server_time;
+      renderDevSelect();
+      var d=curDev();
+      $('hdrOnline').textContent='在线 '+(overview.devices||[]).filter(function(x){return x.online}).length+' / '+(overview.devices||[]).length;
+      $('hdrOnline').className='pill '+(overview.devices&&overview.devices.some(function(x){return x.online})?'ok':'warn');
+      renderStat(d); renderEvents(); renderCmds(); renderGallery();
+      renderCamMeta(d);
+    }catch(e){ if(e.message!=='unauthorized') console.warn(e); }
+  }
+
+  function camBase(){ return '/app/cam/latest?did='+encodeURIComponent(selectedDid)+'&sharecode='+SHARE; }
+  function renderCamMeta(d){
+    var cm=d&&d.cam?d.cam:null;
+    $('camMeta').textContent=cm?('最近画面 '+cm.ts+' · '+(cm.size||0)+' 字节'+(cm.live?' · 实时上传中':'')):'暂无摄像头画面';
+    $('camState').textContent=liveOn?'实时刷新中':(cm?'已连接':'未开启');
+    $('camState').className='pill '+(liveOn?'ok':(cm?'warn':''));
+    $('camOpenLink').href=camBase()+'&admin_token='+encodeURIComponent(token)+(lastFrameTs?'&t='+Date.now():'');
+  }
+
+  async function fetchCamSnap(){
+    if(!selectedDid || !token) return;
+    try{
+      var r=await fetch(camBase()+'&t='+Date.now(),{headers:{'X-Admin-Token':token},cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      var ts=r.headers.get('X-Frame-Ts')||'';
+      var blob=await r.blob();
+      var u=URL.createObjectURL(blob);
+      var img=$('camImg'); if(camUrl) URL.revokeObjectURL(camUrl); camUrl=u; img.src=u; lastFrameTs=ts;
+      $('camMeta').textContent='最近画面 '+(ts||'--')+' · '+Math.round(blob.size/1024)+' KB';
+    }catch(e){ /* 没有画面时静默等待 */ }
+  }
+
+  function startLive(){
+    liveOn=true; $('btnLive').textContent='实时画面：开'; $('btnLive').classList.remove('primary');
+    if(liveTimer) clearInterval(liveTimer);
+    fetchCamSnap(); liveTimer=setInterval(fetchCamSnap, 900);
+  }
+  function stopLive(){ liveOn=false; if(liveTimer)clearInterval(liveTimer); liveTimer=null; $('btnLive').textContent='实时画面：关'; $('btnLive').classList.add('primary'); }
+  $('btnLive').onclick=function(){ if(liveOn)stopLive(); else startLive(); };
+  $('btnSnap').onclick=fetchCamSnap;
+  $('btnRefresh').onclick=function(){ loadOverview(); fetchCamSnap(); };
+  $('devSelect').onchange=function(){ selectedDid=this.value; loadOverview(); fetchCamSnap(); };
+
+  document.querySelectorAll('[data-act]').forEach(function(btn){
+    btn.onclick=async function(){
+      var act=btn.getAttribute('data-act');
+      if(!selectedDid){ alert('请先选择设备'); return; }
+      if(act==='reboot' && !confirm('确认重启设备 '+selectedDid+'？设备会短暂离线并自动开机。')) return;
+      var payload={};
+      if(act==='cam_on') payload={seconds:300};
+      if(act==='update') payload={force:false};
+      btn.disabled=true;
+      try{
+        var res=await post('cmd',{did:selectedDid,action:act,payload:payload});
+        if(act==='cam_on'){ startLive(); }
+        await loadOverview();
+      }catch(e){ alert('指令发送失败：'+e.message); }
+      btn.disabled=false;
+    };
+  });
+
+  setInterval(function(){ if(token && !document.hidden) loadOverview(); }, 6000);
+  if(token){ showApp(); loadOverview(); fetchCamSnap(); } else { showLogin(''); }
+})();
+</script>
+</body>
+</html>

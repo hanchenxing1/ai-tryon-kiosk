@@ -1,0 +1,18 @@
+# 忽略每个部署实例自己的运行数据与私密配置（首次启动自动生成）
+
+# ---- 服务端（server/）----
+server/config.json
+server/kiosk/
+server/data/
+server/*.log
+__pycache__/
+*.pyc
+
+# ---- Android 构建中间产物 ----
+android/build/
+android/.gradle/
+*.iml
+
+# ---- 通用 ----
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+{
+  "model": "agnes-image-2.5-flash",
+  "fallback_model": "agnes-image-2.1-flash",
+  "chat_model": "agnes-3.0-flash",
+  "video_model": "agnes-video-2.5-flash"
+}

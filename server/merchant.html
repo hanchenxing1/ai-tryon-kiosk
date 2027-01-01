@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070f1e">
+<meta name="format-detection" content="telephone=no">
+<title>AI 智能试衣台 · 商家后台</title>
+<style>
+:root{
+  --bg:#070f1e;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --tx:#eaf1ff;--mut:#8ea3c4;--acc:#37c6a8;--acc2:#48e0c0;--blue:#60a5fa;--warn:#ff7b93;
+  --card:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  --field:rgba(6,13,26,.72);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  min-height:100vh;color:var(--tx);
+  font:15px/1.6 system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(900px 520px at 88% -8%,rgba(55,198,168,.20),transparent 62%),
+    radial-gradient(760px 440px at -12% 6%,rgba(96,165,250,.16),transparent 60%),
+    radial-gradient(700px 500px at 50% 112%,rgba(55,198,168,.07),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+a{color:#9cc7ff;text-decoration:none}
+.hidden{display:none!important}
+.muted{color:var(--mut)}
+
+/* ---------- 顶栏 ---------- */
+.appbar{position:sticky;top:0;z-index:50;background:rgba(7,15,30,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.07)}
+.appbarIn{max-width:1140px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px;min-height:60px}
+.mark{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#042019;background:linear-gradient(135deg,#48e0c0,#2f86e8);box-shadow:0 8px 20px -10px rgba(55,198,168,.9)}
+.mark svg{width:22px;height:22px;display:block}
+.brandTxt{min-width:0}
+.brandTxt h1{font-size:17px;font-weight:700;letter-spacing:.01em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brandSub{font-size:11.5px;color:var(--mut);margin-top:1px;white-space:nowrap}
+.sp{flex:1}
+.who{font-size:12px;color:#bfe9df;background:rgba(55,198,168,.1);border:1px solid rgba(55,198,168,.3);padding:4px 10px;border-radius:999px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linkBtn{font-size:12.5px;color:#9cc7ff;padding:8px 10px;border-radius:10px;white-space:nowrap}
+
+.wrap{max-width:1140px;margin:0 auto;padding:18px 18px 70px}
+
+/* ---------- 按钮 ---------- */
+button,.btn{
+  font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.05);color:var(--tx);font-size:14px;font-weight:600;
+  cursor:pointer;touch-action:manipulation;white-space:nowrap;
+  transition:transform .12s ease,filter .18s ease,background .18s ease,border-color .18s ease;
+}
+button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,.tabs span:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.primary{background:linear-gradient(135deg,#48e0c0,#22b0c9);border-color:transparent;color:#031a16;font-weight:700;box-shadow:0 10px 24px -12px rgba(55,198,168,.85)}
+button.ghost{background:rgba(255,255,255,.04);border-color:var(--line2);color:var(--tx);font-weight:500}
+button.blue{background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.45);color:#a8ccff}
+button.danger{background:rgba(255,123,147,.1);border-color:rgba(255,123,147,.42);color:#ffa4b6}
+button.primary:hover,button.blue:hover,button.ghost:hover,button.danger:hover{filter:brightness(1.1)}
+.wide{width:100%}
+.big{width:100%;min-height:50px;font-size:16px;border-radius:14px}
+.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btnRow.stack{flex-direction:row}
+@media(min-width:761px){.btnRow.stack .big{width:auto;flex:1}.btnRow.stack .ghost{flex:0 0 auto}}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 20px 46px -30px rgba(0,0,0,.85)}
+.card h2{display:flex;align-items:center;font-size:15.5px;line-height:1.4;font-weight:700;color:#e6f0ff;margin-bottom:14px}
+.stepNo{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;border-radius:8px;margin-right:8px;font-size:12px;font-weight:800;color:#042019;background:linear-gradient(135deg,#48e0c0,#2ab4d6)}
+.secTitle{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;color:#9fb3d4;font-weight:600;margin:16px 0 2px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.1)}
+.secTitle:first-child{border-top:0;padding-top:0;margin-top:4px}
+#regFields .secTitle:first-child{border-top:1px dashed rgba(255,255,255,.1);padding-top:14px;margin-top:16px}
+.secHint{font-size:11px;color:var(--mut);font-weight:400}
+
+/* ---------- 表单 ---------- */
+label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 6px;font-weight:500}
+input,select,textarea{
+  width:100%;min-height:46px;background:var(--field);border:1px solid var(--line);border-radius:12px;
+  color:var(--tx);padding:11px 13px;font:inherit;font-size:16px;line-height:1.4;
+  -webkit-appearance:none;appearance:none;transition:border-color .18s,box-shadow .18s;
+}
+input::placeholder,textarea::placeholder{color:#5f7393}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(55,198,168,.75);box-shadow:0 0 0 3px rgba(55,198,168,.16)}
+textarea{min-height:160px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.75}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8b6d4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:14px;padding-right:36px}
+.row,.row2,.row3,.row4{display:grid;gap:0 14px}
+.row,.row2{grid-template-columns:1fr 1fr}
+.row3{grid-template-columns:repeat(3,1fr)}
+.row4{grid-template-columns:repeat(4,1fr)}
+.msg{margin-top:12px;font-size:13px;line-height:1.55;padding:10px 13px;border-radius:12px;display:none;border:1px solid transparent;word-break:break-word}
+.msg.ok{display:block;background:rgba(55,198,168,.12);border-color:rgba(55,198,168,.32);color:#8cf0da}
+.msg.err{display:block;background:rgba(255,123,147,.1);border-color:rgba(255,123,147,.35);color:#ffb0c0}
+.msg.info{display:block;background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.32);color:#b3d1ff}
+.hint{font-size:12px;line-height:1.65;color:var(--mut);margin-top:10px}
+
+/* ---------- 页签 ---------- */
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:16px}
+.tabs span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:8px 10px;border-radius:11px;color:var(--mut);cursor:pointer;font-size:13.5px;font-weight:500;line-height:1.25;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:background .18s,color .18s}
+.tabs span.on{color:#031a16;background:linear-gradient(135deg,#4fe3c4,#2ab4d6);font-weight:700;box-shadow:0 6px 16px -10px rgba(55,198,168,.9)}
+
+/* ---------- 登录 / 注册 ---------- */
+#authCard{max-width:500px;margin:14px auto 0;padding:26px 22px 22px}
+.authHead{text-align:center;margin-bottom:18px}
+.mark.lg{width:54px;height:54px;flex-basis:54px;border-radius:17px;margin:0 auto 12px}
+.mark.lg svg{width:32px;height:32px}
+.authTitle{font-size:19px;font-weight:700;letter-spacing:.01em}
+.authSub{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.6}
+#smsRow{margin-top:4px}
+.smsCodeRow{display:flex;gap:8px;align-items:center}
+.smsCodeRow input{flex:1;min-width:0}
+.smsCodeRow button{flex:0 0 auto;min-height:46px}
+.uploadTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;padding:10px 6px;margin:8px 0 0;border:1.5px dashed var(--line2);border-radius:14px;background:rgba(255,255,255,.025);cursor:pointer;text-align:center;overflow:hidden;color:var(--tx)}
+.uploadTile .uIco{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(96,165,250,.16);color:#9cc7ff;font-size:17px;line-height:1}
+.uploadTile .uTxt{font-size:12.5px;color:var(--tx);font-weight:600}
+.uploadTile .uNeed{font-style:normal;font-size:11px;color:var(--mut);font-weight:400}
+.uploadTile input[type=file],.shootBtn input[type=file],.dropZone input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;font-size:0;padding:0;border:0;z-index:2}
+.docPreviews{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+#prevStorefront,#prevInterior,#prevLicense{width:100%;height:112px;aspect-ratio:auto;margin:0;padding:0;border-radius:12px}
+#prevStorefront img,#prevInterior img,#prevLicense img{object-fit:cover}
+
+/* ---------- 单件上架 ---------- */
+.photoBox{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.photoLeft{width:240px;flex:0 0 240px}
+.photoRight{flex:1;min-width:0}
+.photoPrev{width:100%;aspect-ratio:1/1;border:1.5px dashed var(--line2);border-radius:18px;background:radial-gradient(240px 200px at 50% 20%,rgba(96,165,250,.12),transparent 70%),rgba(6,13,26,.6);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12.5px;line-height:1.7;overflow:hidden;text-align:center;padding:8px;white-space:pre-line}
+.photoPrev img{width:100%;height:100%;object-fit:contain;display:block}
+.shootBtn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:10px 0 0;padding:0 14px;border-radius:13px;border:1px solid rgba(55,198,168,.5);background:rgba(55,198,168,.12);color:#8df1dc;font-size:14.5px;font-weight:600;cursor:pointer;overflow:hidden}
+.shootBtn svg{width:19px;height:19px;flex:0 0 19px}
+.genRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.genRow select{flex:1 1 150px;width:auto;min-width:0}
+.genRow button{flex:1 1 150px}
+
+/* ---------- 批量拍照 ---------- */
+.dropZone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:116px;margin:4px 0 0;padding:18px 14px;border:1.5px dashed rgba(55,198,168,.45);border-radius:16px;background:radial-gradient(400px 160px at 50% 0%,rgba(55,198,168,.12),transparent 70%),rgba(255,255,255,.02);color:#cfe9e4;text-align:center;cursor:pointer;overflow:hidden}
+.dropZone.sm{min-height:92px;padding:12px;margin:12px 0 0;border-color:var(--line2);background:rgba(255,255,255,.02)}
+.dropZone .dzIcon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(55,198,168,.16);color:#6fe8d0;flex:0 0 38px}
+.dropZone .dzIcon svg{width:21px;height:21px}
+.dropZone b{font-size:15px;font-weight:700;color:var(--tx)}
+.dropZone .dzSub{font-size:12px;color:var(--mut)}
+.pCheck{display:flex;align-items:flex-start;gap:10px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);cursor:pointer;font-size:13.5px;line-height:1.5;color:var(--tx);font-weight:400;-webkit-user-select:none;user-select:none}
+.pCheck input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
+.pCheck .cb{flex:0 0 20px;width:20px;height:20px;margin-top:1px;border-radius:7px;border:1.5px solid rgba(255,255,255,.28);background:rgba(6,13,26,.6);position:relative;transition:all .15s}
+.pCheck input:checked + .cb{background:linear-gradient(135deg,#48e0c0,#22b0c9);border-color:transparent}
+.pCheck input:checked + .cb::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #031a16;border-width:0 2.2px 2.2px 0;transform:rotate(42deg)}
+.pCheck input:focus-visible + .cb{box-shadow:0 0 0 3px rgba(55,198,168,.25)}
+.pQueue{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.pQueue:empty{display:none}
+.pCard{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:16px;padding:9px}
+.pCard .pPrev{width:100%;aspect-ratio:1/1;border-radius:11px;background:rgba(6,13,26,.7);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pCard .pPrev img{width:100%;height:100%;object-fit:cover;display:block}
+.pCard input{font-size:16px;min-height:42px;padding:8px 10px;margin-top:8px;border-radius:11px}
+.pCard .pState{font-size:11.5px;color:var(--mut);margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:18px}
+.pCard .pDel{position:absolute;top:7px;right:7px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;font-size:17px;line-height:1;background:rgba(7,14,28,.8);color:#ffa4b6;border:1px solid rgba(255,123,147,.45);backdrop-filter:blur(6px)}
+
+/* ---------- 库存与曝光 ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}
+.stat::after{content:"";position:absolute;right:-22px;top:-22px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(55,198,168,.22),transparent 70%);pointer-events:none}
+.stat b{font-size:26px;font-weight:800;display:block;line-height:1.15;color:#eaf6ff;font-variant-numeric:tabular-nums}
+.stat i{font-style:normal;font-size:12px;color:var(--mut);display:block;margin-top:3px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters select,.filters input{width:auto;flex:0 0 auto;min-width:132px;min-height:42px;padding:8px 12px;font-size:14px;border-radius:12px}
+.filters select{padding-right:32px;background-position:right 10px center}
+#fSearch{flex:1 1 160px;min-width:0;font-size:16px}
+#btnRefresh{min-height:42px}
+.tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stockTable{width:100%;border-collapse:collapse;font-size:13.5px}
+.stockTable th{text-align:left;font-weight:500;font-size:12px;color:var(--mut);padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.stockTable td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.stockTable tbody tr:hover{background:rgba(255,255,255,.025)}
+.prodCell{display:flex;align-items:center;gap:10px;min-width:190px}
+.prodTxt{min-width:0}
+.prodTxt b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.prodTxt .muted{font-size:11.5px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.thumb{width:46px;height:46px;flex:0 0 46px;border-radius:10px;object-fit:cover;background:#0b1220;border:1px solid var(--line)}
+.mLbl{display:none}
+.sizeInput{width:118px;min-height:36px;padding:6px 9px;font-size:13px;border-radius:9px}
+.stockInput{width:78px;min-height:36px;padding:6px 9px;font-size:13px;border-radius:9px}
+.expoCell{display:flex;align-items:baseline;gap:3px}
+.expo{font-size:20px;font-weight:800;color:#5fe6c8;line-height:1;font-variant-numeric:tabular-nums}
+.expoUnit{font-size:11px;color:var(--mut)}
+.expoBar{height:4px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:6px;overflow:hidden;min-width:56px}
+.expoBar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#37c6a8,#60a5fa)}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.badge.on{color:#5fe6c8;border-color:rgba(55,198,168,.5);background:rgba(55,198,168,.1)}
+.badge.off{color:#ff9db1;border-color:rgba(255,123,147,.45);background:rgba(255,123,147,.08)}
+.ops{display:flex;gap:8px;flex-wrap:wrap}
+.ops button{min-height:36px;padding:0 12px;font-size:12.5px;border-radius:10px}
+
+/* ---------- 手机端 ---------- */
+@media(max-width:760px){
+  .appbarIn{padding:8px 14px;gap:8px;min-height:54px}
+  .appbar .mark{width:32px;height:32px;flex-basis:32px;border-radius:10px}
+  .appbar .mark svg{width:19px;height:19px}
+  .brandTxt h1{font-size:15px}
+  .h1Full{display:none}
+  .brandSub{display:none}
+  .who{max-width:158px;font-size:11px;padding:3px 9px}
+  #btnLogout{min-height:34px;padding:0 12px;font-size:12.5px;border-radius:10px}
+  .wrap{padding:14px 14px 118px}
+  .card{padding:16px 14px;border-radius:18px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin-bottom:12px}
+  .row,.row2,.row3,.row4{grid-template-columns:1fr}
+  .btnRow.stack{flex-direction:column}
+  .btnRow.stack button{width:100%}
+  #authCard{margin-top:8px;padding:22px 16px 18px}
+  .docPreviews{grid-template-columns:repeat(3,1fr);gap:8px}
+  #prevStorefront,#prevInterior,#prevLicense{height:92px}
+  .photoBox{flex-direction:column;gap:0}
+  .photoLeft{width:100%;flex:none}
+  .photoPrev{max-height:350px}
+  .photoRight{margin-top:6px}
+  .genRow select,.genRow button{flex:1 1 100%}
+  .pQueue{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{padding:12px 12px 10px;border-radius:14px}
+  .stat b{font-size:23px}
+  .filters select{flex:1 1 calc(50% - 4px);min-width:0;width:auto;min-height:44px;font-size:15px}
+  #fSearch{flex:1 1 100%;order:3;min-height:44px}
+  #btnRefresh{order:4;flex:1 1 100%;min-height:44px}
+  /* 页签变底部 Dock */
+  .tabs.navTabs{
+    position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;
+    margin:0;padding:6px;gap:4px;border-radius:22px;
+    background:rgba(9,18,34,.94);border:1px solid rgba(255,255,255,.11);
+    box-shadow:0 16px 40px -10px rgba(0,0,0,.7);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  }
+  .tabs.navTabs span{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    min-height:54px;padding:6px 2px;border-radius:16px;font-size:11px;line-height:1.15;
+    white-space:nowrap;letter-spacing:0;
+  }
+  .tabs.navTabs span.on{box-shadow:0 8px 20px -10px rgba(55,198,168,.9)}
+  .tabs.navTabs span::before{
+    content:"";width:21px;height:21px;flex:0 0 21px;background:currentColor;
+    -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;
+  }
+  .navTabs span[data-tab="single"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9.2 4.5 7.8 7H4.6A1.6 1.6 0 0 0 3 8.6v9.8A1.6 1.6 0 0 0 4.6 20h14.8a1.6 1.6 0 0 0 1.6-1.6V8.6A1.6 1.6 0 0 0 19.4 7h-3.2l-1.4-2.5H9.2zM12 9.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z'/%3E%3C/svg%3E")}
+  .navTabs span[data-tab="photos"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h6.6v6.6H4V4zm9.4 0H20v6.6h-6.6V4zM4 13.4h6.6V20H4v-6.6zm9.4 0H20V20h-6.6v-6.6z'/%3E%3C/svg%3E")}
+  .navTabs span[data-tab="batch"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5h16v2.6H4V5zm0 5.7h16v2.6H4v-2.6zm0 5.7h16V19H4v-2.6z'/%3E%3C/svg%3E")}
+  .navTabs span[data-tab="stock"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 20v-9.4h3.2V20H4.5zm5.9 0V4h3.2v16h-3.2zm5.9 0v-7h3.2v7h-3.2z'/%3E%3C/svg%3E")}
+  /* 库存表格变卡片 */
+  .tableWrap{overflow:visible}
+  .stockTable,.stockTable tbody{display:block;width:100%}
+  .stockTable thead{display:none}
+  #stockBody tr{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px 12px;position:relative;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+    border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;
+  }
+  #stockBody tr:hover{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022))}
+  #stockBody td{display:block;border:0;padding:0;width:auto}
+  #stockBody td.colName{grid-column:1/-1;padding-right:70px}
+  .prodCell{min-width:0}
+  .thumb{width:52px;height:52px;flex-basis:52px;border-radius:12px}
+  .prodTxt b{font-size:15px}
+  .mLbl{display:block;font-size:11px;color:var(--mut);margin-bottom:5px;letter-spacing:.02em}
+  .sizeInput,.stockInput{width:100%;min-height:44px;padding:8px 11px;font-size:16px;border-radius:11px}
+  .colExpo{min-width:0}
+  .colExpo .expoBar{min-width:0;width:100%}
+  #stockBody td.colState{position:absolute;top:14px;right:14px;width:auto}
+  #stockBody td.colOps{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+  #stockBody td.colOps .ops{gap:8px;flex-wrap:nowrap}
+  #stockBody td.colOps .ops button{flex:1;min-height:44px;padding:0 10px;font-size:14px;border-radius:12px}
+  #stockBody tr.emptyRow{display:block;padding:0}
+  #stockBody tr.emptyRow td{padding:26px 12px;text-align:center;color:var(--mut);font-size:13px}
+}
+@media(max-width:360px){
+  .tabs.navTabs span{font-size:10px}
+  .who{max-width:112px}
+  .pQueue{grid-template-columns:1fr}
+}
+/* ---------- 平面图位置标注 / 微信二维码 ---------- */
+.mapPick{position:relative;margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:crosshair;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.mapPick img{display:block;width:100%;height:auto;pointer-events:none}
+.mapPick .mkPin{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ff3b5c;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(255,59,92,.32);display:none;pointer-events:none}
+.mapPick .mkPin::after{content:"";position:absolute;left:7px;top:7px;width:9px;height:9px;border-radius:50%;background:#fff}
+.mapPick .mkPin.on{display:block}
+.mapPickHint{font-size:12px;color:var(--mut);margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mapPickHint b{color:#8cf0da;font-weight:600}
+.wxRow{display:flex;gap:12px;align-items:flex-start;margin-top:4px}
+.wxPrev{width:112px;height:112px;flex:0 0 112px;border-radius:14px;border:1.5px dashed var(--line2);background:rgba(6,13,26,.6);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;overflow:hidden;text-align:center;padding:6px}
+.wxPrev img{width:100%;height:100%;object-fit:contain;display:block}
+.wxSide{flex:1;min-width:0}
+.wxSide .uploadTile{margin-top:0}
+.navTabs span[data-tab="profile"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 17c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2v.6H5v-.6z'/%3E%3C/svg%3E")}
+@media(min-width:761px){.tabs.navTabs span[data-tab="profile"]::before{display:none}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="appbarIn">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6a2.3 2.3 0 1 1 2.3 2.3c-.9 0-1.6.5-1.6 1.3v.7"/><path d="M12 9.9 3.4 15.4c-1 .6-.6 2.1.6 2.1h16c1.2 0 1.6-1.5.6-2.1L12 9.9z"/></svg></div>
+    <div class="brandTxt">
+      <h1><span class="h1Full">AI 智能试衣台 · </span>商家后台</h1>
+      <div class="brandSub">上架即上台 · 手机也能轻松经营</div>
+    </div>
+    <span class="sp"></span>
+    <span id="who" class="who" style="display:none"></span>
+    <a href="admin-merchants.html" id="adminLink" class="linkBtn hidden">管理员审核台 ↗</a>
+    <button id="btnLogout" class="ghost hidden">退出</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 登录 / 注册 -->
+  <div id="authCard" class="card">
+    <div class="authHead">
+      <div class="mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6a2.3 2.3 0 1 1 2.3 2.3c-.9 0-1.6.5-1.6 1.3v.7"/><path d="M12 9.9 3.4 15.4c-1 .6-.6 2.1.6 2.1h16c1.2 0 1.6-1.5.6-2.1L12 9.9z"/></svg></div>
+      <div class="authTitle">商家登录 / 入驻</div>
+      <p class="authSub">拍照上架，AI 自动识别款式与卖点并生成电商形象图<br>上架即进入广告机前台，参与顾客 AI 画像匹配</p>
+    </div>
+    <div class="tabs authTabs">
+      <span id="tabLogin" class="on">登录</span>
+      <span id="tabReg">注册新店铺</span>
+    </div>
+    <div class="row">
+      <div><label for="au">账号（字母 / 数字 / 下划线）</label><input id="au" maxlength="32" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="请输入登录账号"></div>
+      <div><label for="ap">密码（至少 6 位）</label><input id="ap" type="password" maxlength="64" autocomplete="current-password" placeholder="请输入登录密码"></div>
+    </div>
+    <div id="regFields" class="hidden">
+      <div class="secTitle">店铺信息</div>
+      <div class="row">
+        <div><label for="rName">店铺名称 *</label><input id="rName" maxlength="40" placeholder="如：绿动优选女装"></div>
+        <div><label for="rSub">一句话介绍</label><input id="rSub" maxlength="60" placeholder="高性价比 · 每周上新"></div>
+      </div>
+      <div class="row3">
+        <div><label for="rNo">店铺编号（可选）</label><input id="rNo" maxlength="16" placeholder="B1-101"></div>
+        <div><label for="rFloor">楼层（可选）</label><input id="rFloor" maxlength="16" placeholder="B1"></div>
+        <div><label for="rAccent">主题色（可选）</label><input id="rAccent" maxlength="9" placeholder="#37C6A8"></div>
+      </div>
+      <label for="rRoute">位置指引（顾客在广告机上点你店铺时会显示）</label>
+      <input id="rRoute" maxlength="120" placeholder="从主通道直走，右手第 3 间">
+
+      <div class="secTitle">店铺展示 <span class="secHint">顾客在广告机点服装看价格、点商家信息看电话/微信</span></div>
+      <div class="row">
+        <div><label for="rPhone">店铺电话</label><input id="rPhone" maxlength="20" inputmode="tel" placeholder="如 13800000000"></div>
+        <div><label for="rPrice">商品价格（参考价 ¥）</label><input id="rPrice" type="number" min="0" max="999999" inputmode="numeric" placeholder="如 199"></div>
+      </div>
+      <label>微信二维码（可选，顾客可扫码添加商家微信）</label>
+      <div class="wxRow">
+        <div class="wxPrev" id="regWxPrev">未上传</div>
+        <div class="wxSide">
+          <label class="uploadTile"><input id="rWechat" type="file" accept="image/jpeg,image/png,image/webp"><span class="uIco">＋</span><span class="uTxt">上传微信二维码</span><em class="uNeed">选传 · JPG/PNG/WEBP ≤6MB</em></label>
+        </div>
+      </div>
+      <div class="secTitle">平面图位置标注 <span class="secHint">在下面平面图上点一下您的铺位</span></div>
+      <div class="mapPick" id="regMapPick"><img src="floorplan.png" alt="来迪时尚平面图"><span class="mkPin" id="regMapPin"></span></div>
+      <div class="mapPickHint">当前标注：<b id="regMapTxt">未标注</b><span>（顾客试穿后点「导航到店」即可看到该位置）</span></div>
+
+      <div id="smsRow" class="hidden">
+        <div><label for="rMobile">手机号绑定</label>
+          <input id="rMobile" maxlength="11" inputmode="numeric" placeholder="11 位手机号" pattern="1[0-9]{10}">
+          <div class="hint" id="needSms">管理员已关闭手机号验证</div>
+        </div>
+        <div id="smsCodeRow" class="hidden">
+          <label for="rSmsCode">短信验证码</label>
+          <div class="smsCodeRow">
+            <input id="rSmsCode" maxlength="6" inputmode="numeric" placeholder="6 位验证码" autocomplete="one-time-code">
+            <button id="btnSms" class="blue" type="button">发送验证码</button>
+          </div>
+          <div class="hint" id="smsTimer"></div>
+        </div>
+      </div>
+
+      <div class="secTitle">资质照片 <span class="secHint">管理员可设置为必传</span></div>
+      <div class="row3">
+        <label class="uploadTile"><input id="rStorefront" type="file" accept="image/*" capture="environment"><span class="uIco">＋</span><span class="uTxt">门头照片</span><em class="uNeed" id="needStorefront">选传</em></label>
+        <label class="uploadTile"><input id="rInterior" type="file" accept="image/*" capture="environment"><span class="uIco">＋</span><span class="uTxt">店内照片</span><em class="uNeed" id="needInterior">选传</em></label>
+        <label class="uploadTile"><input id="rLicense" type="file" accept="image/*"><span class="uIco">＋</span><span class="uTxt">营业执照</span><em class="uNeed" id="needLicense">选传</em></label>
+      </div>
+      <div class="docPreviews">
+        <div id="prevStorefront" class="photoPrev hidden"></div>
+        <div id="prevInterior" class="photoPrev hidden"></div>
+        <div id="prevLicense" class="photoPrev hidden"></div>
+      </div>
+    </div>
+    <button class="primary big" id="btnAuth" style="margin-top:16px">登录</button>
+    <div class="msg" id="authMsg"></div>
+    <p class="hint">新店铺注册后需管理员审核通过方可登录；通过后上架的服饰会自动出现在广告机前台，参与 AI 画像匹配。</p>
+  </div>
+
+  <!-- 登录后的主界面 -->
+  <div id="main" class="hidden">
+    <div class="tabs navTabs">
+      <span data-tab="single" class="on">拍照上架</span>
+      <span data-tab="photos">批量拍照上传</span>
+      <span data-tab="batch">表格批量上架</span>
+      <span data-tab="stock">库存与曝光</span>
+      <span data-tab="profile">店铺资料</span>
+    </div>
+
+    <!-- 单件拍照上架 -->
+    <div id="paneSingle">
+      <div class="card">
+        <h2><span class="stepNo">1</span>拍照 / 上传商品图，AI 自动识别款式与卖点</h2>
+        <div class="photoBox">
+          <div class="photoLeft">
+            <div class="photoPrev" id="imgPreview">拍照或选择商品图<br>支持 JPG / PNG / WEBP ≤6MB</div>
+            <label class="shootBtn"><input id="iImg" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5h2.2l1.3-2.2h8l1.3 2.2h2.2A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5Z"/><circle cx="12" cy="13.4" r="3.4"/></svg><span>拍照 / 从相册选择</span></label>
+            <div class="btnRow">
+              <button id="btnAnalyze" class="blue wide">AI 识别款式卖点</button>
+            </div>
+          </div>
+          <div class="photoRight">
+            <label for="iHint">补充说明（可选，帮助识别更准）</label>
+            <input id="iHint" maxlength="120" placeholder="如：女装 冬季 双面呢大衣">
+            <div class="genRow">
+              <select id="imgMode" aria-label="形象图模式">
+                <option value="product">电商平铺商品图</option>
+                <option value="model">模特上身形象图</option>
+              </select>
+              <button id="btnGenImg" class="blue">生成专业电商形象图</button>
+              <button id="btnUseImg" class="ghost hidden">采用形象图</button>
+            </div>
+            <p class="hint">识别结果会自动填入下方表单，可人工修改；生成形象图后会保留原图，点「采用形象图」即用于上架。</p>
+            <div class="msg" id="aiMsg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="stepNo">2</span>商品资料（保存后立即进入广告机目录）</h2>
+        <div class="row3">
+          <div><label for="iName">名称 *</label><input id="iName" maxlength="60" placeholder="AI 自动识别，可修改"></div>
+          <div><label for="iStock">库存件数（0=不限）</label><input id="iStock" type="number" min="0" value="0" inputmode="numeric"></div>
+          <div><label for="iSizes">尺码（可选）</label><input id="iSizes" maxlength="60" placeholder="S,M,L,XL"></div>
+        </div>
+        <div id="advFields" class="hidden">
+          <div><label for="iCat">品类</label>
+            <select id="iCat">
+              <option>羽绒服</option><option>羊毛大衣</option><option>棉服</option><option>夹克</option>
+              <option>卫衣</option><option>毛衣</option><option>抓绒</option><option>开衫</option>
+              <option>打底衫</option><option>保暖内衣</option><option>背心</option><option>吊带</option>
+              <option>裤装</option><option>半身裙</option><option>帽子</option><option>围巾</option>
+              <option>手套</option><option>袜子</option><option>家居服</option><option>连体衣</option>
+              <option value="__custom">其他（手动输入）</option>
+            </select>
+            <input id="iCatFree" class="hidden" maxlength="20" placeholder="品类名称">
+          </div>
+          <div class="row3">
+            <div><label for="iAud">受众</label>
+              <select id="iAud"><option value="women">女装</option><option value="men">男装</option>
+              <option value="unisex">通用</option><option value="kids">童装</option></select>
+            </div>
+            <div><label for="iKg">童款性别</label>
+              <select id="iKg"><option value="">不区分</option><option value="boy">男童</option>
+              <option value="girl">女童</option><option value="unisex">男女童</option></select>
+            </div>
+            <div><label for="iStyle">风格</label>
+              <select id="iStyle"><option>休闲</option><option>简约</option><option>通勤</option>
+              <option>优雅</option><option>甜美</option><option>潮流</option><option>运动</option>
+              <option>户外</option><option>复古</option><option>家居</option><option>可爱</option></select>
+            </div>
+          </div>
+          <div class="row4">
+            <div><label for="iAgeMin">适龄下限</label><input id="iAgeMin" type="number" min="0" max="120" value="18" inputmode="numeric"></div>
+            <div><label for="iAgeMax">适龄上限</label><input id="iAgeMax" type="number" min="0" max="120" value="45" inputmode="numeric"></div>
+            <div><label for="iWarmth">保暖度</label><input id="iWarmth" type="number" min="1" max="5" value="4" inputmode="numeric"></div>
+            <div><label for="iPrice">售价 ¥</label><input id="iPrice" type="number" min="0" value="299" inputmode="numeric"></div>
+          </div>
+          <div class="row3">
+            <div><label for="iOrig">原价 ¥</label><input id="iOrig" type="number" min="0" value="0" inputmode="numeric"></div>
+            <div><label for="iColor">颜色名</label><input id="iColor" maxlength="20" placeholder="云雾灰"></div>
+            <div><label for="iHex">主色值</label><input id="iHex" maxlength="9" placeholder="#A9B0BB"></div>
+          </div>
+          <label for="iHi">材质 / 卖点</label><input id="iHi" maxlength="120">
+        </div>
+        <p class="hint">品类、受众、风格、售价、卖点等由 AI 自动识别并填充，无需手动填写。</p>
+        <button class="primary big" id="btnAdd" style="margin-top:14px">保存并上架</button>
+        <div class="msg" id="addMsg"></div>
+      </div>
+    </div>
+
+    <!-- 批量拍照上传 -->
+    <div id="panePhotos" class="hidden">
+      <div class="card">
+        <h2><span class="stepNo">✦</span>批量拍照上传（一次拍多张，AI 自动生成资料与形象图）</h2>
+        <label class="dropZone"><input id="pAdd" type="file" accept="image/jpeg,image/png,image/webp" multiple capture="environment"><span class="dzIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5h2.2l1.3-2.2h8l1.3 2.2h2.2A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5Z"/><circle cx="12" cy="13.4" r="3.4"/></svg></span><b>拍照 / 选择多张照片</b><span class="dzSub">可多次追加，单批 ≤30 张 · 单张 ≤6MB</span></label>
+        <div class="row2" style="margin-top:4px">
+          <div><label for="pStock">统一库存（0=不限）</label><input id="pStock" type="number" min="0" value="0" inputmode="numeric"></div>
+          <div><label for="pSizes">统一尺码（可选）</label><input id="pSizes" maxlength="60" placeholder="留空则用 AI 识别"></div>
+        </div>
+        <label class="pCheck"><input type="checkbox" id="pGenImg" checked><i class="cb"></i><span>自动识别款式卖点并生成专业电商形象图（每张约 15-30 秒）</span></label>
+        <div id="pQueue" class="pQueue"></div>
+        <div class="btnRow stack" style="margin-top:14px">
+          <button class="primary big" id="btnPhotoBatch">AI 识别并全部上架</button>
+          <button class="ghost" id="btnPhotoClear">清空队列</button>
+        </div>
+        <div class="msg" id="pMsg"></div>
+        <p class="hint">每张照片的名称由 AI 自动识别，可在缩略图下方直接修改；尺码留空时采用 AI 识别结果，库存统一填一次即可。</p>
+      </div>
+    </div>
+
+    <!-- 批量上架 -->
+    <div id="paneBatch" class="hidden">
+      <div class="card">
+        <h2><span class="stepNo">≡</span>批量上架（每行一件，支持从 Excel / CSV 直接粘贴）</h2>
+        <label for="bText">格式：名称, 品类, 受众(women/men/unisex/kids), 风格, 售价, 库存, 卖点1|卖点2|卖点3</label>
+        <textarea id="bText" rows="8" placeholder="云雾灰羊毛大衣,羊毛大衣,women,通勤,599,20,双面呢|修身显瘦|抗起球&#10;轻量连帽羽绒服,羽绒服,unisex,休闲,399,30,蓬松充绒|连帽防风|轻盈不臃肿"></textarea>
+        <div class="row" style="margin-top:2px">
+          <div>
+            <label class="dropZone sm"><input id="bImgs" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="dzIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.4"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.6-4.4 3.2 3 2.6-2.2 4.6 3.6"/></svg></span><b>批量配图（可选）</b><span class="dzSub">按顺序与上面每行对应，支持多选</span></label>
+          </div>
+          <div><label for="bStock">统一默认库存（文本未填库存时）</label><input id="bStock" type="number" min="0" value="0" inputmode="numeric"></div>
+        </div>
+        <label class="pCheck"><input type="checkbox" id="bAi"><i class="cb"></i><span>对配图自动 AI 识别款式卖点并生成电商平铺形象图（≤8 张，耗时较长）</span></label>
+        <button class="primary big" id="btnBatch" style="margin-top:14px">一键批量上架</button>
+        <div class="msg" id="batchMsg"></div>
+        <p class="hint">单批最多 30 件；未配图的商品也可上架（广告机按文字描述参与推荐，后续可在库存页补图）。</p>
+      </div>
+    </div>
+
+    <!-- 库存与曝光 -->
+    <div id="paneStock" class="hidden">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><b id="stOn">0</b><i>在售款式</i></div>
+          <div class="stat"><b id="stOff">0</b><i>已下架</i></div>
+          <div class="stat"><b id="stExpose">0</b><i>前台累计展示次数</i></div>
+          <div class="stat"><b id="stZero">0</b><i>尚未展示（优先轮换）</i></div>
+        </div>
+        <div class="filters">
+          <select id="fStatus" aria-label="状态筛选"><option value="all">全部状态</option><option value="on">在售</option><option value="off">已下架</option></select>
+          <select id="fSort" aria-label="排序方式"><option value="expoAsc">展示次数从少到多</option><option value="expoDesc">展示次数从多到少</option><option value="new">最新上架</option></select>
+          <input id="fSearch" placeholder="搜索名称 / 品类 / 卖点" inputmode="search" enterkeyhint="search">
+          <button id="btnRefresh" class="ghost">刷新数据</button>
+        </div>
+        <div class="tableWrap">
+        <table class="stockTable"><thead><tr>
+          <th>名称</th><th>尺码</th><th>库存</th><th>前台展示次数</th><th>最近展示</th><th>状态</th><th>操作</th>
+        </tr></thead><tbody id="stockBody"></tbody></table>
+        </div>
+        <p class="hint">广告机每轮展示都会回传真实曝光；展示次数越少，系统越优先把这件服饰推到前台，保证每件都有机会被顾客看到。</p>
+      </div>
+    </div>
+
+    <!-- 店铺资料：电话 / 商品价格 / 平面图位置 / 微信二维码 -->
+    <div id="paneProfile" class="hidden">
+      <div class="card">
+        <h2><span class="stepNo">◉</span>店铺展示资料（顾客在广告机可查看）</h2>
+        <div class="row">
+          <div><label for="pfPhone">店铺电话</label><input id="pfPhone" maxlength="20" inputmode="tel" placeholder="如 13800000000"></div>
+          <div><label for="pfPrice">商品价格（参考价 ¥）</label><input id="pfPrice" type="number" min="0" max="999999" inputmode="numeric" placeholder="如 199"></div>
+        </div>
+        <label for="pfSub">一句话介绍</label>
+        <input id="pfSub" maxlength="60" placeholder="如：高性价比 · 每周上新">
+        <label for="pfRoute">位置指引</label>
+        <input id="pfRoute" maxlength="120" placeholder="如：B1 主通道直走，右手第 3 间">
+        <label>微信二维码（顾客点「商家信息」可查看/扫码）</label>
+        <div class="wxRow">
+          <div class="wxPrev" id="pfWxPrev">未上传</div>
+          <div class="wxSide">
+            <label class="uploadTile"><input id="pfWx" type="file" accept="image/jpeg,image/png,image/webp"><span class="uIco">＋</span><span class="uTxt">上传微信二维码</span><em class="uNeed">JPG/PNG/WEBP ≤6MB</em></label>
+            <button id="pfWxClear" class="ghost" type="button" style="margin-top:8px;min-height:38px;font-size:13px">移除二维码</button>
+          </div>
+        </div>
+        <div class="secTitle">平面图位置标注 <span class="secHint">顾客试穿后点「导航到店」就能看到您标注的位置</span></div>
+        <div class="mapPick" id="pfMapPick"><img src="floorplan.png" alt="来迪时尚平面图"><span class="mkPin" id="pfMapPin"></span></div>
+        <div class="mapPickHint">当前标注：<b id="pfMapTxt">未标注</b>
+          <button type="button" class="ghost" id="pfMapClear" style="margin-left:auto;min-height:34px;padding:0 12px;font-size:12.5px">清除标注</button>
+        </div>
+        <p class="hint">在平面图上点击您的铺位即可标注；保存后广告机导航页会按该位置显示店铺标记。</p>
+        <button class="primary big" id="btnProfileSave" style="margin-top:16px">保存店铺资料</button>
+        <div class="msg" id="pfMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var API=location.origin;
+  var SC=new URLSearchParams(location.search).get('sharecode')||'';
+  if(!SC){try{SC=window.prompt('请输入你的独立后台分享码（sharecode，见服务器 server/config.json 的 share_code）','')||'';}catch(e){}}
+  if(!SC){document.body.innerHTML='<div style="padding:40px;font-size:18px;line-height:1.8">缺少分享码 sharecode，无法访问。<br>请使用部署者提供的独立后台链接（形如 merchant.html?sharecode=你的分享码）。</div>';return;}
+  var _al=document.getElementById('adminLink'); if(_al) _al.href='admin-merchants.html?sharecode='+encodeURIComponent(SC);
+  var S={id:'',token:'',name:''};
+  var curImg='',genImg='',items=[],aiFields=null,photoQueue=[];
+  var smsOn=false,docsReq={storefront:false,interior:false,license:false},docsData={};
+  var regMap=null,pfMap=null,pfWxB64='',pfWxClear=false,pfMerchant=null;
+
+  function u(path){return API+path+(path.indexOf('?')>=0?'&':'?')+'sharecode='+encodeURIComponent(SC);}
+  function post(path,body,headers){return fetch(u(path),{method:'POST',
+    headers:Object.assign({'Content-Type':'application/json'},headers||{}),
+    body:JSON.stringify(body||{})}).then(function(r){
+      return r.json().then(function(d){d._status=r.status;return d;});});}
+  function authHeaders(){return {'X-Merchant-Id':S.id,'X-Merchant-Token':S.token};}
+  function msg(el,kind,text){el.className='msg '+kind;el.textContent=text;}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function setVal(id,v){if(v!==undefined&&v!==null)$(id).value=v;}
+  function setSel(id,v){if(v!==undefined&&v!==null){var e=$(id);for(var i=0;i<e.options.length;i++){
+    if(e.options[i].value===v){e.selectedIndex=i;return;}}}}
+  function readFile(f){return new Promise(function(res,rej){
+    var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=rej;fr.readAsDataURL(f);});}
+  function fmtTime(ts){if(!ts)return '从未展示';var d=new Date(Number(ts)*1000);
+    return (d.getMonth()+1)+'-'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function fetchConfig(){
+    fetch(u('/api/config')).then(function(r){return r.json();}).then(function(d){
+      if(!d||!d.ok)return;
+      var m=d.merchant_docs||{};
+      docsReq={storefront:!!m.require_storefront,interior:!!m.require_interior,license:!!m.require_license};
+      $('needStorefront').textContent=docsReq.storefront?'必传':'选传';
+      $('needInterior').textContent=docsReq.interior?'必传':'选传';
+      $('needLicense').textContent=docsReq.license?'必传':'选传';
+      smsOn=d.merchant_sms_enabled||false;
+      if(smsOn){$('smsRow').className='';$('smsCodeRow').className='';}
+      else{$('smsRow').className='hidden';$('smsCodeRow').className='hidden';
+        $('needSms').textContent='未开启';}
+    }).catch(function(){});
+  }
+
+  function previewDoc(el,prevId,kind){
+    var f=el.files&&el.files[0];
+    if(!f){delete docsData[kind];if($(prevId))$(prevId).className='photoPrev hidden';return;}
+    if(f.size>6*1024*1024){msg($('authMsg'),'err','资质图片不能超过 6MB');el.value='';return;}
+    readFile(f).then(function(b64){
+      docsData[kind]=b64;
+      var p=$(prevId);p.innerHTML='<img src="'+b64+'" alt="">';p.className='photoPrev';
+    });
+  }
+  // ---- 平面图位置标注：点击平面图取百分比坐标（0-100，左上为原点）----
+  function showMapPin(pinId,txtId,pt){
+    var pin=$(pinId),txt=$(txtId);
+    if(!pin||!txt)return;
+    if(pt&&typeof pt.x==='number'&&typeof pt.y==='number'){
+      pin.className='mkPin on';pin.style.left=pt.x+'%';pin.style.top=pt.y+'%';
+      txt.textContent='已标注（横 '+pt.x.toFixed(1)+'% · 纵 '+pt.y.toFixed(1)+'%）';
+    }else{
+      pin.className='mkPin';txt.textContent='未标注';
+    }
+  }
+  function bindMapPick(boxId,pinId,txtId,setter){
+    var box=$(boxId);if(!box)return;
+    box.onclick=function(e){
+      var r=box.getBoundingClientRect();
+      var x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));
+      var y=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));
+      var pt={x:Math.round(x*10)/10,y:Math.round(y*10)/10};
+      setter(pt);showMapPin(pinId,txtId,pt);
+    };
+  }
+  function fillProfile(m){
+    pfMerchant=m||{};pfWxB64='';pfWxClear=false;
+    setVal('pfPhone',pfMerchant.phone||'');setVal('pfPrice',pfMerchant.price||'');
+    setVal('pfSub',pfMerchant.sub||'');setVal('pfRoute',pfMerchant.route||'');
+    var mx=pfMerchant.mapX,my=pfMerchant.mapY;
+    pfMap=(typeof mx==='number'&&typeof my==='number')?{x:mx,y:my}:null;
+    showMapPin('pfMapPin','pfMapTxt',pfMap);
+    var wx=(pfMerchant.docs&&pfMerchant.docs.wechat)||'';
+    var prev=$('pfWxPrev');
+    if(wx){prev.innerHTML='<img src="'+API+wx+'?sharecode='+encodeURIComponent(SC)+'" alt="">';}
+    else{prev.innerHTML='未上传';}
+  }
+
+  function sendSms(){
+    var mobile=$('rMobile').value.trim();
+    if(!/^1\d{10}$/.test(mobile)){msg($('authMsg'),'err','请输入 11 位手机号');return;}
+    post('/merchant/send_sms',{mobile:mobile}).then(function(d){
+      if(!d.ok){msg($('authMsg'),'err',d.error||'发送验证码失败');return;}
+      msg($('authMsg'),'ok','验证码已发送至 '+mobile.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'));
+      var n=60,b=$('btnSms');b.disabled=true;
+      var t=setInterval(function(){n--;b.textContent='重新发送('+n+'s)';
+        if(n<=0){clearInterval(t);b.disabled=false;b.textContent='发送验证码';}
+      },1000);
+      $('smsTimer').textContent='60 秒后可重新发送';
+    }).catch(function(){msg($('authMsg'),'err','网络错误');});
+  }
+
+  function loadSession(){try{var o=JSON.parse(localStorage.getItem('kiosk_merchant')||'null');
+    if(o&&o.id&&o.token){S.id=o.id;S.token=o.token;S.name=o.name||'';}}catch(e){}}
+  function saveSession(){if(S.id&&S.token)localStorage.setItem('kiosk_merchant',JSON.stringify(S));
+    else localStorage.removeItem('kiosk_merchant');}
+  function showAuthMode(mode){$('tabLogin').className=mode==='login'?'on':'';
+    $('tabReg').className=mode==='reg'?'on':'';$('regFields').className=mode==='reg'?'':'hidden';
+    $('btnAuth').textContent=mode==='reg'?'注册并等待审核':'登录';}
+  function enterLoggedIn(){
+    $('authCard').className='card hidden';$('main').className='';$('btnLogout').className='ghost';
+    $('who').textContent=S.name+'（'+S.id+'）';$('who').style.display='';
+    loadItems();
+  }
+  function showPane(name){
+    document.querySelectorAll('.tabs span[data-tab]').forEach(function(e){
+      e.className=e.getAttribute('data-tab')===name?'on':'';});
+    $('paneSingle').className=name==='single'?'':'hidden';
+    $('panePhotos').className=name==='photos'?'':'hidden';
+    $('paneBatch').className=name==='batch'?'':'hidden';
+    $('paneStock').className=name==='stock'?'':'hidden';
+    $('paneProfile').className=name==='profile'?'':'hidden';
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}
+  }
+
+  function loadItems(){
+    post('/merchant/me',{},authHeaders()).then(function(d){
+      if(!d.ok){if(d._status===401){S.id='';S.token='';saveSession();location.reload();}
+        else msg($('batchMsg'),'err',d.error||'加载库存失败');return;}
+      items=d.items||[];
+      if(d.merchant&&d.merchant.name)S.name=d.merchant.name;
+      if(d.merchant)fillProfile(d.merchant);
+      renderStock();
+    }).catch(function(){msg($('batchMsg'),'err','加载库存失败，请检查网络');});
+  }
+  function renderStock(){
+    var on=0,off=0,total=0,zero=0,max=1;
+    for(var i=0;i<items.length;i++){
+      if(items[i].active)on++;else off++;
+      var ex=Number(items[i].expose||0);total+=ex;if(ex<=0)zero++;
+      if(ex>max)max=ex;
+    }
+    $('stOn').textContent=on;$('stOff').textContent=off;
+    $('stExpose').textContent=total;$('stZero').textContent=zero;
+    var st=$('fStatus').value, sort=$('fSort').value, kw=$('fSearch').value.trim().toLowerCase();
+    var list=items.filter(function(it){
+      if(st==='on'&&!it.active)return false;if(st==='off'&&it.active)return false;
+      if(kw){var hay=(it.name+' '+(it.cat||'')+' '+(it.hi||[]).join(' ')).toLowerCase();
+        if(hay.indexOf(kw)<0)return false;}
+      return true;
+    });
+    list.sort(function(a,b){
+      if(sort==='expoAsc')return (a.expose||0)-(b.expose||0);
+      if(sort==='expoDesc')return (b.expose||0)-(a.expose||0);
+      return (b.id||'')>(a.id||'')?1:-1;
+    });
+    var box=$('stockBody');box.innerHTML='';
+    for(var j=0;j<list.length;j++){
+      var it=list[j], ex=Number(it.expose||0);
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="colName"><div class="prodCell">'+
+        '<img class="thumb" src="'+API+(it.img||'')+'?sharecode='+encodeURIComponent(SC)+'" alt="">'+
+        '<div class="prodTxt"><b></b><div class="muted"></div></div></div></td>'+
+        '<td class="colSize"><span class="mLbl">尺码</span><input class="sizeInput" maxlength="60" placeholder="可选" value="'+esc(it.sizes||'')+'"></td>'+
+        '<td class="colStock"><span class="mLbl">库存</span><input class="stockInput" type="number" min="0" inputmode="numeric" value="'+(it.stock||0)+'"></td>'+
+        '<td class="colExpo"><span class="mLbl">前台展示</span><div class="expoCell"><span class="expo">'+ex+'</span><span class="expoUnit">次</span></div><div class="expoBar"><i style="width:'+Math.round(ex/max*100)+'%"></i></div></td>'+
+        '<td class="muted colLast"><span class="mLbl">最近展示</span>'+fmtTime(it.last_expose)+'</td>'+
+        '<td class="colState"><span class="badge '+(it.active?'on':'off')+'">'+(it.active?'在售':'已下架')+'</span></td>'+
+        '<td class="colOps"><div class="ops"><button class="saveStock ghost">保存</button>'+
+        '<button class="toggle '+(it.active?'danger':'ghost')+'">'+(it.active?'下架':'上架')+'</button></div></td>';
+      tr.querySelector('b').textContent=it.name;
+      tr.querySelector('.muted').textContent=(it.cat||'')+(it.hi&&it.hi.length?' · '+it.hi.join(' / '):'');
+      tr.querySelector('.saveStock').onclick=(function(id,sinp,zinp){
+        return function(){post('/merchant/update',{item_id:id,stock:parseInt(sinp.value,10)||0,
+          sizes:zinp.value.trim()},authHeaders())
+          .then(function(d){if(d.ok)loadItems();else alert(d.error||'保存失败');});};})(it.id,
+          tr.querySelector('.stockInput'),tr.querySelector('.sizeInput'));
+      tr.querySelector('.toggle').onclick=(function(id,act){
+        return function(){post('/merchant/update',{item_id:id,active:act},authHeaders())
+          .then(function(d){if(d.ok)loadItems();else alert(d.error||'操作失败');});};})(it.id,!it.active);
+      box.appendChild(tr);
+    }
+    if(!list.length)box.innerHTML='<tr class="emptyRow"><td colspan="7" class="muted">暂无符合条件的服饰</td></tr>';
+  }
+
+  function fillFields(f){
+    setVal('iName',f.name);setSel('iCat',f.cat);
+    if(f.cat&&$('iCat').value!==f.cat){$('iCat').value='__custom';$('iCatFree').className='';setVal('iCatFree',f.cat);}
+    setSel('iAud',f.aud);setSel('iKg',f.kg||'');setSel('iStyle',f.style);
+    setVal('iAgeMin',f.ageMin);setVal('iAgeMax',f.ageMax);setVal('iWarmth',f.warmth);
+    setVal('iColor',f.color);setVal('iHex',f.hex);setVal('iSizes',f.sizes);
+    $('iHi').value=(f.hi||[]).join('，');
+    if(f.material&&!$('iHi').value)$('iHi').value=f.material;
+  }
+  function ensureAnalyze(){
+    if(aiFields||!curImg)return Promise.resolve(true);
+    msg($('aiMsg'),'info','AI 正在自动识别款式与卖点…');
+    return post('/merchant/analyze',{img_b64:curImg,hint:$('iHint').value.trim()},authHeaders())
+      .then(function(d){
+        if(!d.ok){msg($('aiMsg'),'err',d.error||'识别失败');return false;}
+        aiFields=d.fields||{};fillFields(aiFields);
+        if(!$('iName').value.trim())setVal('iName',aiFields.name);
+        msg($('aiMsg'),'ok','已自动识别款式与卖点');
+        return true;
+      }).catch(function(){msg($('aiMsg'),'err','识别网络错误');return false;});
+  }
+  function singleBody(){
+    return {name:$('iName').value.trim(),
+      cat:$('iCat').value==='__custom'?$('iCatFree').value.trim():$('iCat').value,
+      aud:$('iAud').value,kg:$('iAud').value==='kids'?$('iKg').value:'',style:$('iStyle').value,
+      ageMin:parseInt($('iAgeMin').value,10)||18,ageMax:parseInt($('iAgeMax').value,10)||45,
+      warmth:parseInt($('iWarmth').value,10)||3,stock:parseInt($('iStock').value,10)||0,
+      price:parseInt($('iPrice').value,10)||0,origPrice:parseInt($('iOrig').value,10)||0,
+      sizes:$('iSizes').value.trim(),color:$('iColor').value.trim(),
+      hex:/^#[0-9a-fA-F]{6}$/.test($('iHex').value.trim())?$('iHex').value.trim():'#8899AA',
+      hi:$('iHi').value.split(/[，,、;；]/).map(function(x){return x.trim();}).filter(Boolean).slice(0,3),
+      img_b64:curImg};
+  }
+
+  $('tabLogin').onclick=function(){showAuthMode('login');};
+  $('tabReg').onclick=function(){showAuthMode('reg');};
+  $('iCat').onchange=function(){$('iCatFree').className=this.value==='__custom'?'':'hidden';};
+  document.querySelectorAll('.tabs span[data-tab]').forEach(function(e){
+    e.onclick=function(){showPane(e.getAttribute('data-tab'));};});
+  $('fStatus').onchange=renderStock;$('fSort').onchange=renderStock;$('fSearch').oninput=renderStock;
+  $('btnRefresh').onclick=loadItems;
+
+  $('btnSms').onclick=sendSms;
+  $('rStorefront').onchange=function(){previewDoc(this,'prevStorefront','storefront');};
+  $('rInterior').onchange=function(){previewDoc(this,'prevInterior','interior');};
+  $('rLicense').onchange=function(){previewDoc(this,'prevLicense','license');};
+  $('rWechat').onchange=function(){
+    var f=this.files&&this.files[0],p=$('regWxPrev');
+    if(!f){delete docsData.wechat;p.className='wxPrev';p.innerHTML='未上传';return;}
+    if(f.size>6*1024*1024){msg($('authMsg'),'err','微信二维码不能超过 6MB');this.value='';return;}
+    readFile(f).then(function(b64){docsData.wechat=b64;p.innerHTML='<img src="'+b64+'" alt="">';p.className='wxPrev';});
+  };
+  bindMapPick('regMapPick','regMapPin','regMapTxt',function(pt){regMap=pt;});
+  bindMapPick('pfMapPick','pfMapPin','pfMapTxt',function(pt){pfMap=pt;});
+  $('pfMapClear').onclick=function(){pfMap=null;showMapPin('pfMapPin','pfMapTxt',null);};
+  $('pfWx').onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    if(f.size>6*1024*1024){msg($('pfMsg'),'err','微信二维码不能超过 6MB');this.value='';return;}
+    readFile(f).then(function(b64){pfWxB64=b64;pfWxClear=false;$('pfWxPrev').innerHTML='<img src="'+b64+'" alt="">';msg($('pfMsg'),'info','二维码已选择，点击下方「保存店铺资料」生效');});
+  };
+  $('pfWxClear').onclick=function(){pfWxB64='';pfWxClear=true;$('pfWxPrev').innerHTML='未上传';$('pfWx').value='';msg($('pfMsg'),'info','已清除二维码，点击「保存店铺资料」生效');};
+  $('btnProfileSave').onclick=function(){
+    var btn=$('btnProfileSave');btn.disabled=true;btn.textContent='保存中…';
+    var body={phone:$('pfPhone').value.trim(),price:parseInt($('pfPrice').value,10)||0,
+      sub:$('pfSub').value.trim(),route:$('pfRoute').value.trim(),
+      mapX:pfMap?pfMap.x:null,mapY:pfMap?pfMap.y:null};
+    if(pfWxB64){body.docs={wechat:pfWxB64};}
+    if(pfWxClear){body.clear_wechat=true;}
+    post('/merchant/profile',body,authHeaders()).then(function(d){
+      btn.disabled=false;btn.textContent='保存店铺资料';
+      if(!d.ok){msg($('pfMsg'),'err',d.error||'保存失败');return;}
+      if(d.merchant)fillProfile(d.merchant);
+      msg($('pfMsg'),'ok','店铺资料已保存，广告机前台下一轮刷新后生效。');
+    }).catch(function(){btn.disabled=false;btn.textContent='保存店铺资料';msg($('pfMsg'),'err','网络错误，请稍后重试');});
+  };
+
+  $('btnAuth').onclick=function(){
+    var au=$('au').value.trim(),ap=$('ap').value,reg=$('btnAuth').textContent.indexOf('注册')>=0;
+    var body={username:au,password:ap};
+    if(reg){body.name=$('rName').value.trim();body.sub=$('rSub').value.trim();
+      body.no=$('rNo').value.trim();body.floor=$('rFloor').value.trim();
+      body.accent=$('rAccent').value.trim()||'#37C6A8';body.route=$('rRoute').value.trim();
+      body.phone=$('rPhone').value.trim();body.price=parseInt($('rPrice').value,10)||0;
+      if(regMap){body.mapX=regMap.x;body.mapY=regMap.y;}
+      var mobile=$('rMobile').value.trim();
+      if(mobile)body.mobile=mobile;
+      if(smsOn){
+        if(!mobile){msg($('authMsg'),'err','请填写手机号');return;}
+        if(!$('rSmsCode').value.trim()){msg($('authMsg'),'err','请填写短信验证码');return;}
+        body.sms_code=$('rSmsCode').value.trim();
+      }
+      body.docs=body.docs||{};
+      if(docsData.storefront)body.docs.storefront=docsData.storefront;
+      if(docsData.interior)body.docs.interior=docsData.interior;
+      if(docsData.license)body.docs.license=docsData.license;
+      if(docsData.wechat)body.docs.wechat=docsData.wechat;
+      if(!Object.keys(body.docs).length)delete body.docs;
+    }
+    post(reg?'/merchant/register':'/merchant/login',body).then(function(d){
+      if(!d.ok){msg($('authMsg'),'err',d.error||'操作失败');return;}
+      if(reg){msg($('authMsg'),'info','注册成功（'+d.merchant_id+'）！请等待管理员审核通过后再登录。');return;}
+      S.id=d.merchant_id;S.token=d.token;S.name=d.name||au;saveSession();enterLoggedIn();
+    }).catch(function(){msg($('authMsg'),'err','网络错误，请稍后重试');});
+  };
+  $('btnLogout').onclick=function(){S.id='';S.token='';saveSession();location.reload();};
+
+  $('iImg').onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    if(f.size>6*1024*1024){msg($('aiMsg'),'err','图片不能超过 6MB');return;}
+    readFile(f).then(function(d){curImg=d;genImg='';aiFields=null;
+      $('btnUseImg').className='ghost hidden';$('iName').value='';
+      $('imgPreview').innerHTML='<img src="'+d+'" alt="">';msg($('aiMsg'),'ok','照片已就绪，可点「AI 识别款式卖点」');});
+  };
+  $('btnAnalyze').onclick=function(){
+    if(!curImg){msg($('aiMsg'),'err','请先拍照或选择商品图');return;}
+    var b=$('btnAnalyze');b.disabled=true;b.textContent='识别中…';msg($('aiMsg'),'info','AI 正在识别款式、颜色与卖点…');
+    post('/merchant/analyze',{img_b64:curImg,hint:$('iHint').value.trim()},authHeaders()).then(function(d){
+      b.disabled=false;b.textContent='AI 识别款式卖点';
+      if(!d.ok){msg($('aiMsg'),'err',d.error||'识别失败');return;}
+      aiFields=d.fields||{};fillFields(aiFields);
+      if(!$('iName').value.trim())setVal('iName',aiFields.name);
+      msg($('aiMsg'),'ok','已自动填入名称与款式资料，确认后可保存或继续生成形象图');
+    }).catch(function(){b.disabled=false;b.textContent='AI 识别款式卖点';msg($('aiMsg'),'err','网络错误');});
+  };
+  $('btnGenImg').onclick=function(){
+    if(!curImg){msg($('aiMsg'),'err','请先拍照或选择商品图');return;}
+    var b=$('btnGenImg');b.disabled=true;b.textContent='生成中…';
+    msg($('aiMsg'),'info','正在生成专业电商形象图，约需 15-30 秒…');
+    ensureAnalyze().then(function(ok){
+      if(!ok){b.disabled=false;b.textContent='生成专业电商形象图';return null;}
+      return post('/merchant/gen_image',{img_b64:curImg,fields:singleBody(),mode:$('imgMode').value},authHeaders());
+    }).then(function(d){
+      b.disabled=false;b.textContent='生成专业电商形象图';
+      if(!d)return;
+      if(!d.ok){msg($('aiMsg'),'err',d.error||'生成失败');return;}
+      genImg=d.img_b64;$('imgPreview').innerHTML='<img src="'+genImg+'" alt="">';
+      $('btnUseImg').className='blue';msg($('aiMsg'),'ok','形象图已生成，点「采用形象图」即可用于上架');
+    }).catch(function(){b.disabled=false;b.textContent='生成专业电商形象图';msg($('aiMsg'),'err','网络错误');});
+  };
+  $('btnUseImg').onclick=function(){
+    if(!genImg)return;curImg=genImg;$('btnUseImg').className='ghost hidden';
+    msg($('aiMsg'),'ok','已采用电商形象图，点击「保存并上架」生效');
+  };
+  $('btnAdd').onclick=function(){
+    var btn=$('btnAdd');btn.disabled=true;btn.textContent='上架中…';
+    ensureAnalyze().then(function(ok){
+      if(!ok){btn.disabled=false;btn.textContent='保存并上架';return null;}
+      var b=singleBody();
+      if(!b.name){msg($('addMsg'),'err','请填写商品名称或先上传商品照片');btn.disabled=false;btn.textContent='保存并上架';return null;}
+      return post('/merchant/item',b,authHeaders());
+    }).then(function(d){
+      btn.disabled=false;btn.textContent='保存并上架';
+      if(!d)return;
+      if(!d.ok){msg($('addMsg'),'err',d.error||'上架失败');return;}
+      msg($('addMsg'),'ok','已上架「'+d.item.name+'」，广告机下一轮匹配即可展示它。');
+      $('iName').value='';$('iHi').value='';$('iImg').value='';curImg='';genImg='';aiFields=null;
+      $('imgPreview').textContent='拍照或选择商品图\n支持 JPG / PNG / WEBP ≤6MB';
+      $('btnUseImg').className='ghost hidden';loadItems();
+    }).catch(function(){btn.disabled=false;btn.textContent='保存并上架';msg($('addMsg'),'err','网络错误');});
+  };
+
+  function renderPhotoQueue(){
+    var box=$('pQueue');box.innerHTML='';
+    for(var i=0;i<photoQueue.length;i++){
+      (function(q,idx){
+        var d=document.createElement('div');d.className='pCard';
+        d.innerHTML='<button class="pDel" type="button" aria-label="移除">×</button><div class="pPrev"><img src="'+q.b64+'" alt=""></div>'+
+          '<input maxlength="60" placeholder="AI 识别名称" value="'+esc(q.name||'')+'">'+
+          '<div class="pState"><span></span><span class="pIdx">'+(idx+1)+'/'+photoQueue.length+'</span></div>';
+        d.querySelector('input').oninput=function(){q.name=this.value;};
+        d.querySelector('.pDel').onclick=function(){photoQueue.splice(idx,1);renderPhotoQueue();};
+        d.querySelector('.pState span').textContent=q.state;
+        q.el=d;box.appendChild(d);
+      })(photoQueue[i],i);
+    }
+  }
+  function photoState(q,text){q.state=text;if(q.el)q.el.querySelector('.pState span').textContent=text;}
+  $('pAdd').onchange=function(){
+    var files=this.files?Array.prototype.slice.call(this.files):[];
+    if(!files.length)return;
+    var over=0,cap=0;
+    files.forEach(function(f){
+      if(f.size>6*1024*1024){over++;return;}
+      if(photoQueue.length>=30){cap++;return;}
+      readFile(f).then(function(b64){
+        photoQueue.push({b64:b64,name:'',state:'待识别',el:null});
+        renderPhotoQueue();
+      }).catch(function(){msg($('pMsg'),'err','照片读取失败');});
+    });
+    if(over||cap)msg($('pMsg'),'info',(over?'跳过 '+over+' 张超过 6MB 的照片；':'')+(cap?'单批最多 30 张；':''));
+    this.value='';
+  };
+  $('btnPhotoClear').onclick=function(){photoQueue=[];renderPhotoQueue();msg($('pMsg'),'info','队列已清空');};
+  $('btnPhotoBatch').onclick=function(){
+    if(!photoQueue.length){msg($('pMsg'),'err','请先拍照或选择至少一张商品照片');return;}
+    var stock=parseInt($('pStock').value,10)||0, sizes=$('pSizes').value.trim();
+    var gen=$('pGenImg').checked, btn=$('btnPhotoBatch'), clear=$('btnPhotoClear');
+    btn.disabled=true;clear.disabled=true;
+    document.querySelectorAll('#pQueue .pDel').forEach(function(e){e.disabled=true;});
+    var chain=Promise.resolve();
+    photoQueue.forEach(function(q,idx){
+      chain=chain.then(function(){
+        photoState(q,'AI 识别中…');
+        msg($('pMsg'),'info','正在处理第 '+(idx+1)+' / '+photoQueue.length+' 张…');
+        return post('/merchant/analyze',{img_b64:q.b64},authHeaders()).then(function(d){
+          q.fields=(d&&d.ok&&d.fields)||{};
+          if(!q.name)q.name=q.fields.name||'';
+          if(q.el)q.el.querySelector('input').value=q.name;
+          photoState(q,gen?'生成形象图…':'识别完成');
+          if(!gen)return q;
+          return post('/merchant/gen_image',{img_b64:q.b64,fields:q.fields,mode:'product'},authHeaders())
+            .then(function(g){if(g&&g.ok&&g.img_b64)q.b64=g.img_b64;photoState(q,'形象图就绪');return q;});
+        }).catch(function(){q.fields=q.fields||{};photoState(q,'识别失败，按原图上架');return q;});
+      });
+    });
+    chain.then(function(){
+      var rows=photoQueue.map(function(q){
+        return Object.assign({},q.fields,{name:q.name||q.fields.name||'商品',
+          stock:stock,sizes:sizes||q.fields.sizes||'',img_b64:q.b64});
+      });
+      return post('/merchant/items/batch',{items:rows},authHeaders());
+    }).then(function(d){
+      btn.disabled=false;clear.disabled=false;
+      document.querySelectorAll('#pQueue .pDel').forEach(function(e){e.disabled=false;});
+      if(!d.ok){msg($('pMsg'),'err',d.error||'批量上架失败');return;}
+      var t='已批量上架 '+d.count+' 件，广告机下一轮匹配即可展示。';
+      if(d.fail_count)t+=' 失败 '+d.fail_count+' 件：'+
+        d.failed.map(function(x){return (x.index+1)+' '+x.error;}).join('；');
+      msg($('pMsg'),d.fail_count?'info':'ok',t);
+      photoQueue=[];renderPhotoQueue();loadItems();
+    }).catch(function(){
+      btn.disabled=false;clear.disabled=false;
+      document.querySelectorAll('#pQueue .pDel').forEach(function(e){e.disabled=false;});
+      msg($('pMsg'),'err','处理失败，请检查网络或图片');
+    });
+  };
+
+  $('btnBatch').onclick=function(){
+    var lines=$('bText').value.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+    if(!lines.length){msg($('batchMsg'),'err','请先粘贴至少一行商品信息');return;}
+    var defStock=parseInt($('bStock').value,10)||0;
+    var files=$('bImgs').files?Array.prototype.slice.call($('bImgs').files):[];
+    var useAi=$('bAi').checked;
+    var rows=lines.map(function(line,i){
+      var p=line.split(/[,，\t]/).map(function(x){return x.trim();});
+      var hi=(p[6]||'').split(/[|｜/]/).map(function(x){return x.trim();}).filter(Boolean).slice(0,3);
+      var o={name:p[0]||'',cat:p[1]||'夹克',aud:p[2]||'unisex',style:p[3]||'休闲',
+        price:parseInt(p[4],10)||0,stock:parseInt(p[5],10)||defStock,hi:hi,warmth:3};
+      if(files[i]&&files[i].size<=6*1024*1024)o._file=files[i];
+      return o;
+    });
+    var btn=$('btnBatch');btn.disabled=true;btn.textContent='提交中…';
+    msg($('batchMsg'),'info','正在处理 '+rows.length+' 件商品'+(useAi?'（含 AI 识别与形象图生成）':'')+'…');
+    var chain=Promise.resolve();
+    rows.forEach(function(r){
+      chain=chain.then(function(){
+        if(!r._file)return r;
+        return readFile(r._file).then(function(b64){
+          r.img_b64=b64;
+          if(!useAi)return r;
+          return post('/merchant/analyze',{img_b64:b64},authHeaders()).then(function(d){
+            if(d.ok){var f=d.fields||{};r.name=f.name||r.name;r.cat=f.cat||r.cat;
+              r.aud=f.aud||r.aud;r.style=f.style||r.style;r.warmth=f.warmth||r.warmth;
+              r.color=f.color||'';r.hex=f.hex||'';r.sizes=f.sizes||'';
+              if(r.hi.length)r.hi=f.hi&&f.hi.length?f.hi:r.hi;}
+            return post('/merchant/gen_image',{img_b64:b64,fields:r,mode:'product'},authHeaders());
+          }).then(function(g){if(g&&g.ok)r.img_b64=g.img_b64;return r;});
+        });
+      });
+    });
+    chain.then(function(){
+      rows.forEach(function(r){delete r._file;});
+      return post('/merchant/items/batch',{items:rows},authHeaders());
+    }).then(function(d){
+      btn.disabled=false;btn.textContent='一键批量上架';
+      if(!d.ok){msg($('batchMsg'),'err',d.error||'批量上架失败');return;}
+      var t='成功上架 '+d.count+' 件';
+      if(d.fail_count){t+='，失败 '+d.fail_count+' 件：'+
+        d.failed.map(function(x){return (x.index+1)+' '+x.name+'('+x.error+')';}).join('；');}
+      msg($('batchMsg'),d.fail_count?'info':'ok',t);loadItems();
+    }).catch(function(){btn.disabled=false;btn.textContent='一键批量上架';msg($('batchMsg'),'err','处理失败，请检查网络或图片');});
+  };
+
+  loadSession();
+  if(S.id&&S.token){
+    post('/merchant/me',{},authHeaders()).then(function(d){
+      if(d.ok)enterLoggedIn();
+      else if(d._status===401){S.id='';S.token='';saveSession();}
+    }).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>

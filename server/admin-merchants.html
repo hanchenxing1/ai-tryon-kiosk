@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070f1e">
+<meta name="format-detection" content="telephone=no">
+<title>AI 智能试衣台 · 商家审核管理</title>
+<style>
+:root{
+  --bg:#070f1e;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --tx:#eaf1ff;--mut:#8ea3c4;--acc:#37c6a8;--blue:#60a5fa;--warn:#ff7b93;--gold:#f5b942;
+  --card:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  --field:rgba(6,13,26,.72);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  min-height:100vh;color:var(--tx);
+  font:15px/1.6 system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(900px 520px at 88% -8%,rgba(55,198,168,.20),transparent 62%),
+    radial-gradient(760px 440px at -12% 6%,rgba(96,165,250,.16),transparent 60%),
+    radial-gradient(700px 500px at 50% 112%,rgba(247,183,66,.06),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+a{color:#9cc7ff;text-decoration:none}
+.hidden{display:none!important}
+.muted{color:var(--mut);font-size:12.5px}
+
+/* ---------- 顶栏 ---------- */
+.appbar{position:sticky;top:0;z-index:50;background:rgba(7,15,30,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.07)}
+.appbarIn{max-width:1140px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px;min-height:60px}
+.mark{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#042019;background:linear-gradient(135deg,#48e0c0,#2f86e8);box-shadow:0 8px 20px -10px rgba(55,198,168,.9)}
+.mark svg{width:22px;height:22px;display:block}
+.brandTxt{min-width:0}
+.brandTxt h1{font-size:17px;font-weight:700;letter-spacing:.01em;line-height:1.3;white-space:nowrap}
+.brandSub{font-size:11.5px;color:var(--mut);margin-top:1px;white-space:nowrap}
+.sp{flex:1}
+.linkBtn{font-size:12.5px;color:#9cc7ff;padding:8px 10px;border-radius:10px;white-space:nowrap}
+
+.wrap{max-width:1140px;margin:0 auto;padding:18px 18px 70px}
+
+/* ---------- 按钮 ---------- */
+button,.btn{
+  font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.05);color:var(--tx);font-size:14px;font-weight:600;
+  cursor:pointer;touch-action:manipulation;white-space:nowrap;
+  transition:transform .12s ease,filter .18s ease,background .18s ease,border-color .18s ease;
+}
+button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.primary,button.ok{background:linear-gradient(135deg,#48e0c0,#22b0c9);border-color:transparent;color:#031a16;font-weight:700;box-shadow:0 10px 24px -12px rgba(55,198,168,.85)}
+button.ghost{background:rgba(255,255,255,.04);border-color:var(--line2);color:var(--tx);font-weight:500}
+button.blue{background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.45);color:#a8ccff}
+button.danger{background:rgba(255,123,147,.1);border-color:rgba(255,123,147,.42);color:#ffa4b6}
+button.primary:hover,button.ok:hover,button.blue:hover,button.ghost:hover,button.danger:hover{filter:brightness(1.1)}
+.wide{width:100%}
+.big{width:100%;min-height:50px;font-size:16px;border-radius:14px}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 20px 46px -30px rgba(0,0,0,.85)}
+.card h2{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15.5px;line-height:1.4;font-weight:700;color:#e6f0ff;margin-bottom:14px}
+#loginCard{max-width:460px;margin:14px auto 0;padding:26px 22px 22px}
+.authHead{text-align:center;margin-bottom:16px}
+.mark.lg{width:54px;height:54px;flex-basis:54px;border-radius:17px;margin:0 auto 12px}
+.mark.lg svg{width:32px;height:32px}
+.authTitle{font-size:19px;font-weight:700}
+.authSub{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.6}
+
+/* ---------- 表单 ---------- */
+label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 6px;font-weight:500}
+input,select{
+  width:100%;min-height:46px;background:var(--field);border:1px solid var(--line);border-radius:12px;
+  color:var(--tx);padding:11px 13px;font:inherit;font-size:16px;line-height:1.4;
+  -webkit-appearance:none;appearance:none;transition:border-color .18s,box-shadow .18s;
+}
+input::placeholder{color:#5f7393}
+input:focus,select:focus{outline:none;border-color:rgba(55,198,168,.75);box-shadow:0 0 0 3px rgba(55,198,168,.16)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8b6d4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:14px;padding-right:36px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.msg{margin-top:12px;font-size:13px;line-height:1.55;padding:10px 13px;border-radius:12px;display:none;border:1px solid transparent;word-break:break-word}
+.msg.ok{display:block;background:rgba(55,198,168,.12);border-color:rgba(55,198,168,.32);color:#8cf0da}
+.msg.err{display:block;background:rgba(255,123,147,.1);border-color:rgba(255,123,147,.35);color:#ffb0c0}
+.msg.info{display:block;background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.32);color:#b3d1ff}
+
+/* ---------- 统计 ---------- */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.stat{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}
+.stat::after{content:"";position:absolute;right:-22px;top:-22px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(55,198,168,.22),transparent 70%);pointer-events:none}
+.stat b{font-size:26px;font-weight:800;display:block;line-height:1.15;color:#eaf6ff;font-variant-numeric:tabular-nums}
+.stat i{font-style:normal;font-size:12px;color:var(--mut);display:block;margin-top:3px}
+.stat.gold b{color:#ffd98a}
+.stat.gold::after{background:radial-gradient(circle,rgba(245,185,66,.24),transparent 70%)}
+
+/* ---------- 商家卡片列表 ---------- */
+.mList{display:grid;grid-template-columns:1fr;gap:12px}
+.mList:empty{display:none}
+.mItem{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mTop{display:flex;align-items:center;gap:11px}
+.mAvatar{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#042019;background:linear-gradient(135deg,#48e0c0,#2f86e8)}
+.mAvatar.pending{background:linear-gradient(135deg,#ffd98a,#f5a742);color:#3a2400}
+.mAvatar.rejected,.mAvatar.suspended{background:linear-gradient(135deg,#ff9db1,#e8607a);color:#3a0712}
+.mWho{flex:1;min-width:0}
+.mWho b{display:block;font-size:15px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mSub{font-size:12px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.badge.pending{color:#ffd98a;border-color:rgba(245,185,66,.5);background:rgba(245,185,66,.1)}
+.badge.approved{color:#5fe6c8;border-color:rgba(55,198,168,.5);background:rgba(55,198,168,.1)}
+.badge.rejected,.badge.suspended{color:#ffa4b6;border-color:rgba(255,123,147,.45);background:rgba(255,123,147,.08)}
+.mMeta{margin-top:10px;border-top:1px dashed rgba(255,255,255,.09);padding-top:8px}
+.mRow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 0;font-size:12.5px}
+.mRow span{flex:0 0 auto;color:var(--mut)}
+.mRow em{font-style:normal;color:#d3e0f5;text-align:right;word-break:break-word}
+.mStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mStats>div{background:rgba(6,13,26,.55);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.mStats b{display:block;font-size:16px;font-weight:800;color:#eaf6ff;font-variant-numeric:tabular-nums}
+.mStats span{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+.ops{display:flex;gap:8px;margin-top:12px}
+.ops button{flex:1;min-height:42px;font-size:14px;border-radius:12px}
+#pendCnt{font-size:12px;font-weight:600;color:#ffd98a;background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.4);border-radius:999px;padding:1px 9px}
+#pendEmpty{padding:16px 6px;text-align:center;font-size:13px}
+
+/* ---------- 开关 ---------- */
+.switchRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;font-size:14px;color:var(--tx);font-weight:500;-webkit-user-select:none;user-select:none;position:relative}
+.switchRow:last-of-type{border-bottom:0}
+.switchRow input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
+.switchRow .sw{position:relative;flex:0 0 46px;width:46px;height:27px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line2);transition:background .18s,border-color .18s}
+.switchRow .sw::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#cfdcef;transition:transform .18s,background .18s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.switchRow input:checked + .sw{background:linear-gradient(135deg,#48e0c0,#22b0c9);border-color:transparent}
+.switchRow input:checked + .sw::after{transform:translateX(19px);background:#04231d}
+.switchRow input:focus-visible + .sw{box-shadow:0 0 0 3px rgba(55,198,168,.25)}
+#smsHint{margin-top:10px;line-height:1.65}
+
+/* ---------- 资质照片 ---------- */
+#docSel{margin-bottom:12px}
+.docGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.docItem{min-width:0}
+.docLabel{font-size:12px;color:var(--mut);margin-bottom:6px}
+.docBox{aspect-ratio:4/3;min-height:96px;background:rgba(6,13,26,.6);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.docBox img{width:100%;height:100%;object-fit:cover;display:block}
+#docMeta{margin-top:10px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.grid2 .card{margin-bottom:14px}
+@media(min-width:900px){
+  .mList{grid-template-columns:repeat(2,1fr)}
+  .ops button{min-height:42px}
+}
+
+/* ---------- 手机端 ---------- */
+@media(max-width:760px){
+  .appbarIn{padding:8px 14px;gap:8px;min-height:54px}
+  .appbar .mark{width:32px;height:32px;flex-basis:32px;border-radius:10px}
+  .appbar .mark svg{width:19px;height:19px}
+  .brandTxt h1{font-size:14.5px}
+  .brandSub{display:none}
+  .linkBtn{font-size:12px;padding:6px 6px}
+  #btnLogout{min-height:34px;padding:0 12px;font-size:12.5px;border-radius:10px}
+  .wrap{padding:14px 14px 40px}
+  .card{padding:16px 14px;border-radius:18px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin-bottom:12px}
+  .row,.grid2{grid-template-columns:1fr}
+  #loginCard{margin-top:8px;padding:22px 16px 18px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{padding:12px 12px 10px;border-radius:14px}
+  .stat b{font-size:23px}
+  .stat:first-child{grid-column:1/-1}
+  .mItem{padding:13px}
+  .mRow{font-size:13px}
+  .ops button{min-height:46px;font-size:15px}
+  .switchRow{padding:14px 2px;font-size:14.5px}
+  .docGrid{grid-template-columns:1fr;gap:10px}
+  .docBox{aspect-ratio:16/10}
+  .docLabel{margin-bottom:5px}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="appbarIn">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 4.2 6.6v5.6c0 4.6 3.2 7.7 7.8 8.9 4.6-1.2 7.8-4.3 7.8-8.9V6.6L12 3.2z"/><path d="m8.8 12.2 2.3 2.3 4.2-4.4"/></svg></div>
+    <div class="brandTxt">
+      <h1>商家审核管理</h1>
+      <div class="brandSub">AI 智能试衣台 · 入驻审核与资质管理</div>
+    </div>
+    <span class="sp"></span>
+    <a href="merchant.html" id="merchantLink" class="linkBtn">商家入口 ↗</a>
+    <button id="btnLogout" class="ghost hidden">退出</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="loginCard" class="card">
+    <div class="authHead">
+      <div class="mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 4.2 6.6v5.6c0 4.6 3.2 7.7 7.8 8.9 4.6-1.2 7.8-4.3 7.8-8.9V6.6L12 3.2z"/><path d="m8.8 12.2 2.3 2.3 4.2-4.4"/></svg></div>
+      <div class="authTitle">管理员登录</div>
+      <p class="authSub">审核新商家入驻、查看资质照片、配置注册开关</p>
+    </div>
+    <label for="au">管理员账号</label><input id="au" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="admin">
+    <label for="ap">密码</label><input id="ap" type="password" autocomplete="current-password" placeholder="请输入管理员密码">
+    <button class="primary big" id="btnLogin" style="margin-top:16px">登录管理台</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="main" class="hidden">
+    <div class="card">
+      <div class="stats">
+        <div class="stat gold"><b id="sPending">0</b><i>待审核商家</i></div>
+        <div class="stat"><b id="sApproved">0</b><i>已通过商家</i></div>
+        <div class="stat"><b id="sRejected">0</b><i>未通过 / 暂停</i></div>
+        <div class="stat"><b id="sItems">0</b><i>在售服饰</i></div>
+        <div class="stat"><b id="sExpose">0</b><i>前台累计展示次数</i></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>待审核申请 <span id="pendCnt" class="muted"></span></h2>
+      <div id="pendBody" class="mList"></div>
+      <div id="pendEmpty" class="muted">暂无待审核商家</div>
+    </div>
+
+    <div class="card">
+      <h2>全部商家</h2>
+      <div id="allBody" class="mList"></div>
+    </div>
+
+    <div class="card">
+      <h2>商家资质照片预览</h2>
+      <label for="docSel">选择商家</label>
+      <select id="docSel"></select>
+      <div class="docGrid">
+        <div class="docItem"><div class="docLabel">门头照片</div><div id="prevS" class="docBox"><span class="muted">未上传</span></div></div>
+        <div class="docItem"><div class="docLabel">店内照片</div><div id="prevI" class="docBox"><span class="muted">未上传</span></div></div>
+        <div class="docItem"><div class="docLabel">营业执照</div><div id="prevL" class="docBox"><span class="muted">未上传</span></div></div>
+      </div>
+      <div class="muted" id="docMeta"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>注册资质开关</h2>
+        <label class="switchRow"><span>门头照片（必传）</span><input type="checkbox" id="tgStorefront"><i class="sw"></i></label>
+        <label class="switchRow"><span>店内照片（必传）</span><input type="checkbox" id="tgInterior"><i class="sw"></i></label>
+        <label class="switchRow"><span>营业执照（必传）</span><input type="checkbox" id="tgLicense"><i class="sw"></i></label>
+        <label class="switchRow"><span>手机号绑定 + 短信验证码</span><input type="checkbox" id="tgSms"><i class="sw"></i></label>
+        <div class="muted" id="smsHint"></div>
+        <button id="btnDocsCfg" class="ghost wide" style="margin-top:14px">保存开关设置</button>
+        <div id="docsMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>修改管理员密码</h2>
+        <label for="oldPw">原密码</label><input id="oldPw" type="password" autocomplete="current-password">
+        <label for="newPw">新密码（至少 8 位）</label><input id="newPw" type="password" autocomplete="new-password">
+        <button id="btnPw" class="ghost wide" style="margin-top:14px">保存新密码</button>
+        <div id="pwMsg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var SC=new URLSearchParams(location.search).get('sharecode')||'';
+  if(!SC){try{SC=window.prompt('请输入你的独立后台分享码（sharecode，见服务器 server/config.json 的 share_code）','')||'';}catch(e){}}
+  if(!SC){document.body.innerHTML='<div style="padding:40px;font-size:18px;line-height:1.8">缺少分享码 sharecode，无法访问。<br>请使用部署者提供的独立后台链接（形如 admin-merchants.html?sharecode=你的分享码）。</div>';return;}
+  var _ml=document.getElementById('merchantLink'); if(_ml) _ml.href='merchant.html?sharecode='+encodeURIComponent(SC);
+  var T='';
+  function u(p){return location.origin+p+'?sharecode='+encodeURIComponent(SC);}
+  function post(p,body,headers){return fetch(u(p),{method:'POST',
+    headers:Object.assign({'Content-Type':'application/json'},headers||{}),
+    body:JSON.stringify(body||{})});}
+  function msg(el,ok,t){el.className='msg '+(ok?'ok':'err');el.textContent=t;}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function statusText(s){return {pending:'待审核',approved:'已通过',rejected:'未通过',suspended:'已暂停'}[s]||s;}
+
+  function loadSession(){
+    try{var o=JSON.parse(localStorage.getItem('kiosk_admin')||'null');if(o&&o.token)T=o.token;}catch(e){}
+  }
+  function saveSession(){if(T)localStorage.setItem('kiosk_admin',JSON.stringify({token:T}));
+    else localStorage.removeItem('kiosk_admin');}
+  function showMain(){
+    $('loginCard').className='card hidden';$('main').className='';$('btnLogout').className='ghost';
+    refresh();
+    loadDocsCfg();
+  }
+  function act(mid,st,note){
+    post('/admin/approve',{merchant_id:mid,status:st,note:note||''},{'X-Admin-Token':T})
+      .then(function(r){return r.json();}).then(function(d){
+        if(!d.ok){alert(d.error||'操作失败');return;} refresh();
+      });
+  }
+  function refresh(){
+    post('/admin/me',{},{'X-Admin-Token':T}).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){T='';saveSession();$('main').className='hidden';$('loginCard').className='card';return;}
+      var s=d.stats||{};
+      $('sPending').textContent=s.pending||0;$('sApproved').textContent=s.approved||0;
+      $('sRejected').textContent=s.rejected||0;$('sItems').textContent=s.active_items||0;
+      $('sExpose').textContent=s.total_expose||0;
+      return post('/admin/merchants',{},{'X-Admin-Token':T}).then(function(r){return r.json();});
+    }).then(function(d){
+      if(!d||!d.merchants)return;
+      var ms=d.merchants;
+      var pend=ms.filter(function(m){return m.status==='pending';});
+      $('pendCnt').textContent='('+pend.length+')';
+      $('pendEmpty').className=pend.length?'hidden':'muted';
+      $('pendBody').innerHTML=pend.map(function(m){
+        return '<div class="mItem">'+
+          '<div class="mTop"><div class="mAvatar pending">'+esc((m.name||'店').slice(0,1))+'</div>'+
+          '<div class="mWho"><b>'+esc(m.name)+'</b><div class="mSub">'+esc(m.username)+' · '+esc(m.id)+'</div></div>'+
+          '<span class="badge pending">待审核</span></div>'+
+          '<div class="mMeta">'+
+            '<div class="mRow"><span>铺位编号</span><em>'+esc(m.no||'-')+' · '+esc(m.floor||'-')+'</em></div>'+
+            '<div class="mRow"><span>位置指引</span><em>'+esc(m.route||'-')+'</em></div>'+
+            '<div class="mRow"><span>申请时间</span><em>'+esc(m.created_at||'-')+'</em></div>'+
+          '</div>'+
+          '<div class="ops">'+
+            '<button class="ok" data-act="approved" data-id="'+esc(m.id)+'">通过</button>'+
+            '<button class="danger" data-act="rejected" data-id="'+esc(m.id)+'">驳回</button>'+
+          '</div></div>';
+      }).join('');
+      $('allBody').innerHTML=ms.map(function(m){
+        var ops='';
+        if(m.status==='approved')ops='<button class="danger" data-act="suspended" data-id="'+esc(m.id)+'">暂停</button>';
+        else ops='<button class="ok" data-act="approved" data-id="'+esc(m.id)+'">通过</button>';
+        if(m.status!=='rejected')ops+='<button class="danger" data-act="rejected" data-id="'+esc(m.id)+'">驳回</button>';
+        return '<div class="mItem">'+
+          '<div class="mTop"><div class="mAvatar '+esc(m.status)+'">'+esc((m.name||'店').slice(0,1))+'</div>'+
+          '<div class="mWho"><b>'+esc(m.name)+'</b><div class="mSub">'+esc(m.username)+' · '+esc(m.id)+'</div></div>'+
+          '<span class="badge '+esc(m.status)+'">'+statusText(m.status)+'</span></div>'+
+          '<div class="mStats">'+
+            '<div><b>'+m.active_items+' / '+m.items+'</b><span>在售 / 服饰总数</span></div>'+
+            '<div><b>'+m.expose+'</b><span>前台展示次数</span></div>'+
+          '</div>'+
+          '<div class="mMeta">'+
+            '<div class="mRow"><span>铺位 / 位置</span><em>'+esc(m.no||'-')+(m.floor?' · '+esc(m.floor):'')+(m.route?' · '+esc(m.route):'')+'</em></div>'+
+            '<div class="mRow"><span>审核时间 / 备注</span><em>'+esc(m.reviewed_at||'待审核')+(m.note?' · '+esc(m.note):'')+'</em></div>'+
+          '</div>'+
+          '<div class="ops">'+ops+'</div></div>';
+      }).join('');
+      document.querySelectorAll('button[data-act]').forEach(function(b){
+        b.onclick=function(){
+          var st=b.getAttribute('data-act'),mid=b.getAttribute('data-id');
+          var note=st==='rejected'?prompt('驳回原因（可选）：'):'';
+          if(note===null)return;
+          act(mid,st,note);
+        };
+      });
+      buildDocsSel(ms);
+    }).catch(function(){});
+  }
+
+  function loadDocsCfg(){
+    post('/admin/me',{},{'X-Admin-Token':T}).then(function(r){return r.json();}).then(function(d){
+      if(!d||!d.ok)return;
+      var c=d.docs_cfg||{};
+      $('tgStorefront').checked=!!c.require_storefront;
+      $('tgInterior').checked=!!c.require_interior;
+      $('tgLicense').checked=!!c.require_license;
+      $('tgSms').checked=!!c.sms_enabled;
+      $('smsHint').textContent=(c.sms_key_set&&c.sms_tpl_set)?'聚合数据短信已配置（key + tpl_id）':'聚合数据短信未配置：需在 config.json 的 merchant_sms 填 key 和 tpl_id，开启后才能发送验证码';
+    }).catch(function(){});
+  }
+
+  function saveDocsCfg(){
+    post('/admin/docs',{require_storefront:$('tgStorefront').checked,
+      require_interior:$('tgInterior').checked,require_license:$('tgLicense').checked,
+      sms_enabled:$('tgSms').checked},{'X-Admin-Token':T})
+      .then(function(r){return r.json();}).then(function(d){
+        msg($('docsMsg'),!!d.ok,d.ok?'开关设置已保存':(d.error||'保存失败'));
+        if(d.ok)loadDocsCfg();
+      });
+  }
+
+  function buildDocsSel(ms){
+    var sel=$('docSel');
+    sel.innerHTML=ms.map(function(m){
+      return '<option value="'+esc(m.id)+'">'+esc(m.name)+'（'+esc(m.id)+'）</option>';}).join('');
+    sel.onchange=function(){renderDocs();};
+    renderDocs();
+  }
+
+  function renderDocs(){
+    var mid=$('docSel').value;
+    var types=[['storefront','prevS','门头'],['interior','prevI','店内'],['license','prevL','营业执照']];
+    types.forEach(function(t){
+      var box=$(t[1]);
+      if(!mid){box.innerHTML='<span class="muted">未上传</span>';return;}
+      box.innerHTML='<span class="muted">加载中…</span>';
+      var img=location.origin+'/catalog/img/'+encodeURIComponent(mid)+'_'+encodeURIComponent(t[0])+'?sharecode='+encodeURIComponent(SC);
+      fetch(img,{headers:{'X-Admin-Token':T}}).then(function(r){
+        if(!r.ok)throw new Error('noimg');
+        return r.blob();
+      }).then(function(b){
+        var u=URL.createObjectURL(b);
+        if(box._objUrl)URL.revokeObjectURL(box._objUrl);
+        box._objUrl=u;
+        box.innerHTML='<img src="'+u+'" alt="'+t[2]+'">';
+      }).catch(function(){
+        box.innerHTML='<span class="muted">未上传</span>';
+      });
+    });
+    post('/admin/merchants',{},{'X-Admin-Token':T}).then(function(r){return r.json();}).then(function(d){
+      var m=(d.merchants||[]).filter(function(x){return x.id===mid;})[0];
+      if(!m){$('docMeta').textContent='';return;}
+      var has=(m.docs||{}).storefront?'门头':'';has+=(m.docs||{}).interior?' 店内':'';
+      has+=(m.docs||{}).license?' 执照':'';
+      var mob='';
+      if(m.mobile){mob=' 手机 '+m.mobile;if(m.sms_verified)mob+='（已验证）';}
+      $('docMeta').textContent=(has.trim()?has.trim()+' 已上传':'未上传任何资质')+mob;
+    }).catch(function(){});
+  }
+
+  function getImgUrl(mid,kind){
+    return location.origin+'/catalog/img/'+encodeURIComponent(mid)+'_'+encodeURIComponent(kind)+'?sharecode='+encodeURIComponent(SC);
+  }
+
+  $('btnLogin').onclick=function(){
+    post('/admin/login',{username:$('au').value.trim(),password:$('ap').value})
+      .then(function(r){return r.json();}).then(function(d){
+        if(!d.ok){msg($('loginMsg'),false,d.error||'登录失败');return;}
+        T=d.token;saveSession();msg($('loginMsg'),true,'登录成功');showMain();
+      }).catch(function(){msg($('loginMsg'),false,'网络错误');});
+  };
+  $('btnLogout').onclick=function(){T='';saveSession();location.reload();};
+  $('btnPw').onclick=function(){
+    post('/admin/password',{old_password:$('oldPw').value,new_password:$('newPw').value},{'X-Admin-Token':T})
+      .then(function(r){return r.json();}).then(function(d){
+        msg($('pwMsg'),!!d.ok,d.ok?'密码已更新，请重新登录':(d.error||'修改失败'));
+        if(d.ok){$('oldPw').value='';$('newPw').value='';}
+      });
+  };
+  $('btnDocsCfg').onclick=saveDocsCfg;
+  loadSession();
+  if(T)post('/admin/me',{},{'X-Admin-Token':T}).then(function(r){return r.json();})
+    .then(function(d){if(d.ok)showMain();else{T='';saveSession();}}).catch(function(){});
+})();
+</script>
+</body>
+</html>
